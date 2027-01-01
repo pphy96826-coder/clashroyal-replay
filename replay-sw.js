@@ -1,0 +1,58 @@
+// This worker serves only exact, digest-pinned application files in the current directory.
+// No RoyaleAPI traffic, local imports, resource kit or movies ever enter Cache Storage here.
+const expected = {"app.mjs":"5187215d3b2bdba093619a056623de3f0e0b0f606ef25c3a92ca43e6b612649a","court.svg":"d669e51d95a6ab4c99b2f43b41027ee0697ebe8b4ef18493590cd33a2abbb08b","credits.html":"c028b3eee2cd49e4a0e377cb75aa660e4b53abaf9b30c8e64b4fc31763fd09cd","engine/engine.mjs":"b8c5e9442b27a8376e23e5c8fade289f8ba565063d855f7733958ddd07048674","files.mjs":"aade643708b9158fab12af0c8cdf91f007c7974196052aa6273f2ad705c07fcc","graphics/gpu.mjs":"87283c2a2254728c15d6ea2af64870b15513ad6614f35dc69a3723b8be35bb56","index.html":"a57c2a9de8e548459f22f2f50f3fba743f734f7e5d4919ef292e1f1cdc45065d","job.mjs":"4c11599c34969571047a8eb6fb157a1e98ee723ceff813a3543f6fd1135fb059","kernel/_chunks/core.mjs":"89964df580cfd84757be69612c7d9d0d8b7f78fd8bafb1aaad91722821071c92","kernel/unkernel.wasm":"462be42ae29e3b0797dbb49fd55bf1a092d8b7f31c4dcd781c42038edd52d61b","kernel/web.mjs":"ccdec27a04d1ad6439ed2aafce2cef2943b85384b41242b6c2c3cb739185fc90","kit.mjs":"135329eadbe01d45f1f3f3a4fe61e3d8cffa46f330f90a4b733773f9ca7f1994","licenses/astc.txt":"2d63d35f06e1b2fdd94e9da6f7ba63c7e1b32b8ca16a96cd7c48943f8d1fdc50","licenses/cpython.txt":"3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf","licenses/emscripten.txt":"620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86","licenses/kernel.txt":"231f7edcc7352d7734a96eef0b8030f77982678c516876fcb81e25b32d68564c","licenses/pyodide.txt":"1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5","licenses/sdk.txt":"e2aa219a64c76b5bd06d177c4229a95edfff44a0276af9eb4b4b8e20c613e05e","licenses/third-party.txt":"3aaf44e8680f98a5c37918f47397b3b68a5ba426b5ccce21a059b04f7cc1dab4","linker/bind.js":"7b5acbeef36345dcc778c5f8ca83f66c8224f861bad151bc13b8f678ad0cfa81","linker/linker.mjs":"87f69896361b5f679c278845042f0dcd17387c6452ae221209d62fe4b255671b","linker/linker.zip":"835b1f8300b83dcdc03c3876c319fded4d0a256ea0a3a09a413cc6e9124d18f8","linker/pyodide/pyodide-lock.json":"9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c","linker/pyodide/pyodide.asm.js":"6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51","linker/pyodide/pyodide.asm.wasm":"a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f","linker/pyodide/pyodide.js":"b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98","linker/pyodide/python_stdlib.zip":"16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16","linker/rules.bin":"33d3eb2ffa17d12f1e7f85ccf3307984bd8ed3f02a6902b9d7d22540310fd85b","mark.svg":"0869617d4e01c9f78bd1d16dec49710a949ac45736595a35fe5455251ba5cd01","mux/LICENSE.txt":"3d21e667eaf301dbd508bd5cac860cdf37485a5d9207740e4b9b5b460445dc72","mux/mux.mjs":"d1ebead2ebb4443eadb460d1141deec91d93a4d986c9f7d22697cd2896c158c4","origin-web.mjs":"863648cd6c12adb2b37d775d58507a4662bfa525f143f0d8df89cffb133bf249","origin.mjs":"439bae0d7590912116b9c31bbbd196eced8bbaa121b981acef9afeae620bea8d","platform/egl.bin":"06c18c6185d294fcc609d5dcbdc06dbff03c4a8ae0f8c7708f1960b24ea070db","platform/inputs.json":"e2880b0eb582e7b851ad809c36c9e06c41e2d0a37f93d168519608edc1f13ba6","platform/kit.json":"da0712d972749641b0dfa24b8ff7cbdcd04c8ba3432b325ecd2fdb4325b7eed8","platform/loader.bin":"12533a1173908a2a9d0cb5f64f1252c677c76efaab234440a96a6271148f88e5","platform/pages.json":"a7c244005d8141b2236ed9012b5838b1ce701a4db7e7145533dba34318870ef3","reader.zip":"1ef5a6dfa4affd302e61e27ba6d9cfe3cfabe9a15341a18784eec76b49cab3c4","replay/simulate.mjs":"23efff95bca2ebf38e1981147d7d69e7c97f90ba75c6ba112327bf22a47bc306","runtime/abi.mjs":"f6b081cc8761d62ef0c35ee7ca1a19c8cd02acdf91c17576f81d08ce57e7b9c9","runtime/boot.mjs":"9d727749d50c8d4a393ab94baebeb1db97859481b7bdae06570385df9a3b6c77","runtime/files.mjs":"2351a52cb5bc4dbf8a5b4461d8395e86fbee62b2c60160e163ba475e13174a27","runtime/protocol.mjs":"3ce271ba8f5294e9dfba36b1f07acaf28eb9d53836814a444cc5640f8bfbd265","runtime/renderer.mjs":"d1115fda8c908c97d46677af0a470e195d94fb8e9af7860f9194cf80a271f8cc","runtime/validate.mjs":"0934287e0a325b62e92c76eeba396b909151d02fedc96c186b22c2bc3e1f9f5a","runtime/worker.mjs":"f56e5c7ac3eedc5435a8a73c209ae834203c5cd76205a37e99ff08cccfa73a2c","start.mjs":"95901035051912ce9607f41c75d7858309dd5a22e34c1736a0e8bec70f95e3f7","style.css":"3fd1b3c0caf80871a2e8e74c13474b32f621770310b7d47ad2033eae12a19db1","viewer.mjs":"4a28448311ea3677f927d206ad7293b34d52ca88447c1f0cea8adde8e6a9a73c","warm.mjs":"4673257064dda229b108572553546948f90b11827e10c3a47a8b06e1efa9a86f"}
+const scope = new URL(self.registration.scope)
+const prefix = 'replay-ui:' + scope.pathname + ':'
+const version = prefix+'0ac5aa0734e35f3d668d'
+const pause = ms => new Promise(ok=>setTimeout(ok,ms))
+const inflight=new Map()
+const keyFor = path => new URL(path==='index.html'?'./':path,scope).href
+async function cachesForScope(){
+ try{return await caches.open(version)}catch{return null}
+}
+async function matches(response,digest){
+ const sum=new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()))
+ return Array.from(sum,n=>n.toString(16).padStart(2,'0')).join('')===digest
+}
+async function load(path){
+ const key=keyFor(path)
+ const bucket=await cachesForScope()
+ const stored=await bucket?.match(key).catch(()=>null)
+ if(stored && await matches(stored.clone(), expected[path]).catch(()=>false))return stored
+ if(stored)await bucket.delete(key).catch(()=>{})
+ let error
+ for(let count=0;count<4;count++){
+  if(count)await pause(450*2**(count-1))
+  const controller=new AbortController()
+  const id=setTimeout(()=>controller.abort(),path.endsWith('.wasm')?140000:55000)
+  try{
+   const response=await fetch(key,{credentials:'omit',cache:count?'reload':'no-cache',signal:controller.signal,redirect:'error',referrerPolicy:'no-referrer'})
+   if(response.status!==200||response.type!=='basic')throw Error('unavailable')
+   if(!await matches(response.clone(),expected[path]))throw Error('stale')
+   if(bucket)await bucket.put(key,response.clone()).catch(()=>{})
+   return response
+  }catch(e){error=e}
+  finally{clearTimeout(id)}
+ }
+ throw error
+}
+function read(path){
+ const work=inflight.get(path)??load(path).finally(()=>inflight.delete(path))
+ inflight.set(path,work)
+ return work.then(r=>r.clone())
+}
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await self.clients.claim()
+ await Promise.allSettled(['index.html','start.mjs','style.css','mark.svg'].map(read))
+ try{
+  for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==version)await caches.delete(k)
+ }catch{}
+})()))
+self.addEventListener('fetch',e=>{
+ const r=e.request
+ if(r.method!=='GET'||r.headers.has('range')||r.headers.has('authorization'))return
+ const u=new URL(r.url)
+ if(u.origin!==scope.origin||u.search||!u.pathname.startsWith(scope.pathname))return
+ const path=u.pathname.slice(scope.pathname.length)||'index.html'
+ if(Object.hasOwn(expected,path))e.respondWith(read(path).catch(()=>Response.error()))
+})

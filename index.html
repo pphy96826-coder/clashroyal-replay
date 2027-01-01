@@ -9,9 +9,10 @@
 <title>回放工坊 · Replay Studio 1.1.0</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<script type="module" src="start.mjs"></script>
 </head>
 <body>
+<aside hidden id="startStatus" role="status"><span></span><button class="soft" hidden>重新加载</button></aside>
 <svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-5-2-10-2v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-5 0-7 0-10 2v14"/></symbol>
  <symbol id="lock" viewBox="0 0 24 24"><path d="M12 2C9 5 5 5 4 5v7q0 7 8 10 8-3 8-10V5q-5 0-8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>

@@ -35,7 +35,7 @@ const clean=e=>{
  }
  const text=String(e?.message||'')
  const why=text.replace(/[\u0000-\u001f\u202a-\u202e]/g,' ').replace(/\b(?:chrome-extension|https?|file):\/\/\S+/g,'').slice(0,140)
- if(why.includes('Linker')||why.includes('offline 270104'))return '离线解析组件加载失败。请检查扩展是否完整。'
+ if(why.includes('Linker')||why.includes('offline 270104'))return '未能载入回放解析组件。请检查网络，连接恢复后重试。'
  if(why.includes('Invalid, incomplete'))return '缺少完整回放数据，或对战模式暂不支持。请检查所选对局。'
  if(why.includes('WebGL2')||why.includes('context lost'))return '浏览器图形加速不可用。请启用硬件加速后重试。'
  if(why.includes('read')&&e?.name==='NotReadableError')return '本地文件已变动，请重新选择资源目录。'

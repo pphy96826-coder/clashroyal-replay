@@ -1,3 +1,4 @@
+import {warm} from './warm.mjs'
 import {readLink,normalizeLink} from './origin-web.mjs'
 import {memory} from './files.mjs'
 
@@ -32,6 +33,8 @@ export function createJob(request,events){
     if(!request.file)events({type:'snapshot',tag:result.tag,html:result.html})
     return navigator.locks.request('replay-studio-local-render',{ifAvailable:true},async lock=>{
       if(!lock)throw Error('另一个工坊标签页正在生成回放，请等待完成或先取消。')
+      signal.throwIfAborted()
+      await warm(signal,events)
       signal.throwIfAborted()
       worker=new Worker('./runtime/worker.mjs',{type:'module',name:'native-replay'})
       try{

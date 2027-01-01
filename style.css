@@ -194,3 +194,6 @@ video{display:block;width:100%;height:100%;background:#060908;object-fit:contain
 .reader-setup ol{padding-left:1.4em}
 .reader-setup li+li,.reader-setup p,.reader-setup button{margin-top:7px}
 .reader-setup .text{font-size:13px}
+
+#startStatus:not([hidden]){padding:12px 20px;display:flex;justify-content:center;align-items:center;gap:12px;background:#fff7e8;color:#714a1b}
+#startStatus button[hidden]{display:none}
