@@ -39,7 +39,17 @@ public final class MainActivity extends Activity {
         handoff=new PlaybackHandoff(this);
         LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(26,30,26,24);root.setBackgroundColor(0xff101b2e);
         ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff101b2e);scroll.addView(root);setContentView(scroll);
-        label(root,"官服战斗回放",25,0xfff0f5ff);
+        LinearLayout international=new LinearLayout(this);
+        international.setOrientation(LinearLayout.VERTICAL);
+        root.addView(international);
+        label(international,"国际服回放 · 17.456.270104",21,0xff80e8d5);
+        button(international,"打开离线预览 · HTML / .replay",new View.OnClickListener(){
+            public void onClick(View v){MovieImportActivity.openPreview(MainActivity.this);}
+        });
+        button(international,"播放国际服成片 · MP4 + JSON",new View.OnClickListener(){
+            public void onClick(View v){startActivity(new Intent(MainActivity.this,MovieImportActivity.class));}
+        });
+        label(root,"腾讯官服战斗回放",25,0xfff0f5ff);
         status=label(root,"就绪 · 选择回放即可播放",21,0xff80e8d5);
         details=label(root,"准备、加载和实际播放分别显示。切到游戏后，下拉通知栏仍可查看状态。",15,0xffb4c4da);
         sourceLabel=label(root,"",14,0xffb4c4da);

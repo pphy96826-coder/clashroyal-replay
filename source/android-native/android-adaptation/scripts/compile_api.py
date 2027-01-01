@@ -114,3 +114,127 @@ API={
  public java.util.Iterator<String> keys(){return null;}
 }'''
 }
+
+# Extra compile-only signatures for the private international viewer.
+# Keep framework fields symbolic (no inlining). Use android.jar for release builds.
+def _movie_members(name, declarations):
+    base = API[name].rstrip()
+    assert base.endswith('}')
+    API[name] = base[:-1] + '\n' + declarations + '\n}'
+
+_movie_members('android.app.Activity', '''
+ protected void onSaveInstanceState(android.os.Bundle b){} protected void onStop(){}
+ public Object onRetainNonConfigurationInstance(){return null;} public Object getLastNonConfigurationInstance(){return null;}
+ public boolean isFinishing(){return false;} public void onWindowFocusChanged(boolean f){}
+ public boolean requestWindowFeature(int f){return false;} public ActionBar getActionBar(){return null;}
+ public android.view.Window getWindow(){return null;} public void setVolumeControlStream(int s){}''')
+_movie_members('android.content.Context', '''
+ public String getPackageName(){return null;} public <T> T getSystemService(Class<T> type){return null;}
+ public android.content.res.Resources.Theme getTheme(){return null;}''')
+_movie_members('android.content.ComponentName','public ComponentName(String p,String c){}')
+_movie_members('android.content.Intent', '''
+ public static String ACTION_MAIN,CATEGORY_LAUNCHER,ACTION_OPEN_DOCUMENT,CATEGORY_OPENABLE,EXTRA_LOCAL_ONLY;
+ public static int FLAG_GRANT_READ_URI_PERMISSION;
+ public Intent setComponent(ComponentName n){return null;} public ClipData getClipData(){return null;}''')
+_movie_members('android.content.pm.PackageManager', '''
+ public ActivityInfo getActivityInfo(android.content.ComponentName n,int f)throws NameNotFoundException{return null;}''')
+_movie_members('android.content.pm.ApplicationInfo','public boolean enabled;')
+_movie_members('android.content.res.Resources','''
+ public static class Theme {public boolean resolveAttribute(int i,android.util.TypedValue v,boolean r){return false;}}''')
+_movie_members('android.R','public static final class attr {public static int selectableItemBackground;}')
+_movie_members('android.net.Uri','public String getAuthority(){return null;} public String getFragment(){return null;}')
+_movie_members('android.os.Handler','public Handler(Looper l){} public void removeCallbacksAndMessages(Object token){}')
+_movie_members('android.os.Bundle','''
+ public String getString(String k){return null;} public int getInt(String k){return 0;} public boolean getBoolean(String k){return false;}
+ public void putInt(String k,int i){} public void putBoolean(String k,boolean b){}''')
+_movie_members('android.graphics.drawable.GradientDrawable','''
+ public enum Orientation {TOP_BOTTOM,BOTTOM_TOP} public GradientDrawable(Orientation o,int[] c){}''')
+_movie_members('android.view.Gravity','public static int BOTTOM,START,END;')
+_movie_members('android.view.View','''
+ public static int SYSTEM_UI_FLAG_IMMERSIVE_STICKY,SYSTEM_UI_FLAG_FULLSCREEN,SYSTEM_UI_FLAG_HIDE_NAVIGATION,
+ SYSTEM_UI_FLAG_LAYOUT_STABLE,SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN,SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
+ public void setSystemUiVisibility(int i){} public int getVisibility(){return 0;}
+ public void setBackgroundResource(int id){} public void setContentDescription(CharSequence s){}
+ public void setKeepScreenOn(boolean b){} public int getWidth(){return 0;} public int getHeight(){return 0;}
+ public ViewGroup.LayoutParams getLayoutParams(){return null;}
+ public interface OnLayoutChangeListener {void onLayoutChange(View v,int l,int t,int r,int b,int ol,int ot,int or,int ob);}
+ public void addOnLayoutChangeListener(OnLayoutChangeListener l){}''')
+_movie_members('android.view.ViewGroup','public void addView(View v,int w,int h){}')
+_movie_members('android.widget.LinearLayout','public static int HORIZONTAL,VERTICAL;')
+_movie_members('android.widget.TextView','public void setSingleLine(){} public CharSequence getText(){return null;}')
+
+API.update({
+'android.app.ActionBar':'public abstract class ActionBar {public abstract void hide();}',
+'android.content.ClipData':'''public class ClipData {
+ public int getItemCount(){return 0;} public Item getItemAt(int i){return null;}
+ public static class Item {public android.net.Uri getUri(){return null;}}
+}''',
+'android.content.pm.ActivityInfo':'''public class ActivityInfo {
+ public String packageName,name; public boolean exported,enabled; public ApplicationInfo applicationInfo;}''',
+'android.content.res.ColorStateList':'public class ColorStateList {public static ColorStateList valueOf(int c){return null;}}',
+'android.util.TypedValue':'public class TypedValue {public int resourceId;}',
+'android.util.Log':'public final class Log {public static int i(String t,String s){return 0;}}',
+'android.os.Build':'public class Build {public static class VERSION {public static int SDK_INT;}}',
+'android.os.Looper':'public final class Looper {public static Looper getMainLooper(){return null;}}',
+'android.system.ErrnoException':'public final class ErrnoException extends Exception {}',
+'android.system.Os':'public final class Os {public static void rename(String a,String b)throws ErrnoException{}}',
+'android.graphics.Color':'public class Color {public static int WHITE,BLACK;}',
+'android.view.Window':'public abstract class Window {public static int FEATURE_NO_TITLE; public abstract View getDecorView();}',
+'android.view.SurfaceHolder':'''public interface SurfaceHolder {
+ interface Callback {void surfaceCreated(SurfaceHolder h); void surfaceChanged(SurfaceHolder h,int f,int w,int s); void surfaceDestroyed(SurfaceHolder h);}
+ void addCallback(Callback c); void removeCallback(Callback c);}''',
+'android.view.SurfaceView':'''public class SurfaceView extends View {
+ public SurfaceView(android.content.Context c){super(c);} public SurfaceHolder getHolder(){return null;}}''',
+'android.widget.FrameLayout':'''public class FrameLayout extends android.view.ViewGroup {
+ public FrameLayout(android.content.Context c){super(c);}
+ public static class LayoutParams extends android.view.ViewGroup.MarginLayoutParams {public LayoutParams(int w,int h,int g){super(w,h);}}}''',
+'android.widget.SeekBar':'''public class SeekBar extends android.view.View {
+ public SeekBar(android.content.Context c){super(c);}
+ public void setProgressTintList(android.content.res.ColorStateList l){} public void setThumbTintList(android.content.res.ColorStateList l){}
+ public void setMax(int m){} public void setProgress(int v){} public int getProgress(){return 0;}
+ public interface OnSeekBarChangeListener {void onStartTrackingTouch(SeekBar s); void onStopTrackingTouch(SeekBar s); void onProgressChanged(SeekBar s,int v,boolean u);}
+ public void setOnSeekBarChangeListener(OnSeekBarChangeListener l){}}''',
+'android.media.AudioAttributes':'''public final class AudioAttributes {
+ public static int USAGE_MEDIA,CONTENT_TYPE_MOVIE;
+ public static class Builder {public Builder setUsage(int v){return this;} public Builder setContentType(int t){return this;}
+ public AudioAttributes build(){return null;}}}''',
+'android.media.AudioManager':'''public class AudioManager {
+ public static int STREAM_MUSIC,AUDIOFOCUS_GAIN,AUDIOFOCUS_LOSS,AUDIOFOCUS_REQUEST_GRANTED;
+ public interface OnAudioFocusChangeListener {void onAudioFocusChange(int c);}
+ public int requestAudioFocus(AudioFocusRequest r){return 0;} public int abandonAudioFocusRequest(AudioFocusRequest r){return 0;}}''',
+'android.media.AudioFocusRequest':'''public final class AudioFocusRequest {
+ public static class Builder {public Builder(int g){} public Builder setAudioAttributes(AudioAttributes a){return this;}
+ public Builder setWillPauseWhenDucked(boolean b){return this;}
+ public Builder setOnAudioFocusChangeListener(AudioManager.OnAudioFocusChangeListener l,android.os.Handler h){return this;}
+ public AudioFocusRequest build(){return null;}}}''',
+'android.media.PlaybackParams':'''public final class PlaybackParams {
+ public PlaybackParams setPitch(float v){return this;} public PlaybackParams setSpeed(float v){return this;}}''',
+'android.media.MediaPlayer':'''public class MediaPlayer {
+ public static int SEEK_CLOSEST,MEDIA_INFO_VIDEO_RENDERING_START;
+ public void setDataSource(java.io.FileDescriptor d,long o,long s)throws java.io.IOException{}
+ public void setAudioAttributes(AudioAttributes a){} public void setDisplay(android.view.SurfaceHolder h){}
+ public int getDuration(){return 0;} public int getVideoWidth(){return 0;} public int getVideoHeight(){return 0;}
+ public int getCurrentPosition(){return 0;} public void seekTo(long p,int m){} public void setPlaybackParams(PlaybackParams p){}
+ public void prepareAsync(){} public void release(){} public void start(){} public void pause(){}
+ public interface OnErrorListener {boolean onError(MediaPlayer p,int w,int e);}
+ public interface OnInfoListener {boolean onInfo(MediaPlayer p,int w,int e);}
+ public interface OnVideoSizeChangedListener {void onVideoSizeChanged(MediaPlayer p,int w,int h);}
+ public interface OnPreparedListener {void onPrepared(MediaPlayer p);}
+ public interface OnSeekCompleteListener {void onSeekComplete(MediaPlayer p);}
+ public interface OnCompletionListener {void onCompletion(MediaPlayer p);}
+ public void setOnErrorListener(OnErrorListener l){} public void setOnInfoListener(OnInfoListener l){}
+ public void setOnVideoSizeChangedListener(OnVideoSizeChangedListener l){} public void setOnPreparedListener(OnPreparedListener l){}
+ public void setOnSeekCompleteListener(OnSeekCompleteListener l){} public void setOnCompletionListener(OnCompletionListener l){}}''',
+'android.media.MediaFormat':'''public final class MediaFormat {
+ public static String KEY_MIME,KEY_DURATION,MIMETYPE_VIDEO_AVC,KEY_WIDTH,KEY_HEIGHT,KEY_ROTATION,
+ MIMETYPE_AUDIO_AAC,KEY_CHANNEL_COUNT,KEY_SAMPLE_RATE;
+ public boolean containsKey(String k){return false;} public int getInteger(String k){return 0;}
+ public String getString(String k){return null;} public long getLong(String k){return 0;}}''',
+'android.media.MediaExtractor':'''public final class MediaExtractor {
+ public static int SAMPLE_FLAG_ENCRYPTED,SAMPLE_FLAG_SYNC;
+ public void setDataSource(java.io.FileDescriptor d,long o,long s)throws java.io.IOException{}
+ public int getTrackCount(){return 0;} public MediaFormat getTrackFormat(int i){return null;}
+ public void selectTrack(int i){} public void release(){} public int getSampleTrackIndex(){return 0;}
+ public long getSampleTime(){return 0;} public long getSampleSize(){return 0;} public int getSampleFlags(){return 0;}
+ public int readSampleData(java.nio.ByteBuffer b,int o){return 0;} public boolean advance(){return false;}}''',
+})

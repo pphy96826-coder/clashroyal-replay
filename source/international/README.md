@@ -2,6 +2,37 @@
 
 本次核对的安装包是 `com.supercell.clashroyale` 17.456.261206（versionCode 172612006），安装后的资源版本为 **17.456.270104**。程序分别校验 21 个 APK、561 个热更新文件和模拟及渲染镜像。只匹配安装包版本无法确认战斗规则。校验清单位于 [release-270104.json](release-270104.json)。
 
+## 在原安卓控制台播放国际服视频
+
+有配套 MP4 和 JSON 时，可在控制台本机校验并播放，支持暂停、变速、拖动和重播。此次变动在原安卓控制台源码中，已经安装的旧版 APK 需要更新才能看到入口。
+
+1. 在支持的桌面浏览器中打开[回放工坊](https://pphy96826-coder.github.io/clashroyal-replay/)。选择 270104 资源目录，按页面提示确认共享范围。可导入包含完整操作的 `.replay` 或单场 HTML，也可以安装读取器后使用 RoyaleAPI 对战链接。
+2. 等视频生成后，点「保存视频」和「保存校验记录」。保留同一次生成的两个文件。安卓控制台支持工坊生成的 AVC + AAC 格式 MP4。若网页导出 WebM，请在支持 MP4 的浏览器中重新生成。
+3. 把这两个文件保存到安卓设备，在「国际服回放」中点「播放国际服成片 · MP4 + JSON」。先选 MP4，再选 JSON。程序核对成片摘要、战斗终局、音画时钟和真实轨道信息，通过后复制到应用私有目录并播放。同一对局再次导入时保留最新通过校验的成片。
+
+校验记录可用于发现错配与文件损坏，未签名，无法证明文件发布者身份。控制台的「打开离线预览」仅用于已单独安装实验预览应用的设备。该应用在安卓直接生成整场视频仍在验证中。此分支的控制台播放流程使用成片，不会把国际服对局发送到腾讯客户端。
+
+### 开发验证
+
+在仓库根目录运行。需要 Python 3.11 或更高版本、JDK 21、Android SDK Platform 35 和与 `scripts/webkit.lock.json` 对应的 AndroidX WebKit 1.9.0 AAR。将 `REPLAY_PROOFS` 指向含有工坊导出的 `Replay-*.json` 校验记录的本地目录。
+
+```bash
+app=source/android-native/android-adaptation
+python3 -B "$app/tests/international/check.py" \
+  --jdk "$JAVA_HOME" --sdk "$ANDROID_SDK_ROOT" \
+  --webkit "$WEBKIT_AAR" --proofs "$REPLAY_PROOFS"
+```
+
+测试会编译应用源码，检查文件选择、生命周期与校验记录。媒体流部分使用合成输入。实际播放另用独立测试包在 MuMu 检查，复用了控制台的导入、校验和播放代码。一段约 110 秒的 MP4 通过了播放、暂停、1.5 倍速、定位到 60% 和 97%、片尾及重播测试。
+
+本地构建测试控制台还需要 Android Build Tools 35.0.0 和与脚本校验值一致的原版 hotfix77 安卓控制台安装包。把 `TEST_OUTPUT` 设为仓库以外尚未创建的目录。脚本默认用独立测试应用 ID，测试签名文件位于输出的上级目录，必须留在本机。
+
+```bash
+python3 -B "$app/scripts/build_preview.py" --repo "$PWD" \
+  --jdk "$JAVA_HOME" --sdk "$ANDROID_SDK_ROOT" \
+  --base-apk "$HOTFIX77_APK" --webkit "$WEBKIT_AAR" --out "$TEST_OUTPUT"
+```
+
 ## 在仓库根目录运行
 
 使用 Python 3.11 或更高版本，保留仓库的 `source` 目录结构。以下各项可独立运行。先用浏览器打开自己的 RoyaleAPI 单局回放页，等出牌时间线加载完整，再把页面保存为 `replay.html`。玩家列表、登录页、站方验证页和不完整的时间线无法替代详情页。
