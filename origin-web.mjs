@@ -10,7 +10,9 @@ export const sources = Object.freeze([
 ].flatMap(root => [root, root + 'index.html']))
 
 const messages = {
-  install: '请下载并解压 reader.zip，在 Chrome 或 Edge 的扩展管理页加载解压后的目录，再刷新播放器。',
+  install: '当前页面无法调用读取器。若已安装，请在同一浏览器窗口重新打开工坊，再点「检测连接」。首次使用请先安装读取器。',
+  offline: '读取器没有接通。请在「管理扩展」中确认读取器已启用，点「重新加载」，然后刷新工坊。无需重下回放资源。',
+  waking: '读取器启动超时，尚未发送对战链接。请在「管理扩展」中重新加载读取器，刷新工坊后重试。',
   permission: '请在指定的播放器主页打开，并允许读取器访问 royaleapi.com。',
   link: '请使用 RoyaleAPI 玩家对战、历史、卡组列表或单场链接。',
   locate: '单场链接缺少玩家信息，请从对应列表选择。',
@@ -64,18 +66,82 @@ export function parseRead(input) {
 export async function openLists() {
   throw new Error('网页版请安装读取器，粘贴 RoyaleAPI 链接后点击读取。')
 }
+const allowed = () => globalThis.window === globalThis.top && sources.includes(globalThis.location?.href)
+function connectReader() {
+  if (!allowed()) throw failure('permission')
+  if (typeof globalThis.chrome?.runtime?.connect !== 'function') throw failure('install')
+  try { return chrome.runtime.connect(readerId,{name:channel}) }
+  catch { throw failure('offline') }
+}
+
+// A separate, side-effect-free probe. Only this step can retry automatically.
+// Legacy readers return "link" on a status-only envelope before opening a tab.
+function probe(signal,ms) {
+  if (signal?.aborted) throw failure('cancelled')
+  const port = connectReader()
+  return new Promise((resolve,reject)=>{
+    let done=false
+    function finish(err,data) {
+      if(done)return
+      done=true
+      clearTimeout(deadline)
+      signal?.removeEventListener('abort',abort)
+      try { port.disconnect() } catch {}
+      if(err)reject(err)
+      else resolve(data)
+    }
+    const abort=()=>finish(failure('cancelled'))
+    const deadline=setTimeout(()=>finish(failure('waking')),ms)
+    signal?.addEventListener('abort',abort,{once:true})
+    port.onDisconnect.addListener(()=>{
+      void chrome.runtime.lastError
+      finish(failure('offline'))
+    })
+    port.onMessage.addListener(msg=>{
+      if(!allowed())return finish(failure('permission'))
+      if(msg?.type==='error' && msg.code==='link')return finish(null,{legacy:true})
+      if(msg?.type==='reader-status-v1' && typeof msg.version==='string' &&
+         /^\d{1,5}(?:\.\d{1,5}){1,3}$/.test(msg.version))return finish(null,{version:msg.version})
+      finish(failure('connection'))
+    })
+    try { port.postMessage({type:'reader-status-v1'}) }
+    catch { finish(failure('offline')) }
+  })
+}
+let observer
+export function onReaderStatus(callback) { observer=callback }
+export async function inspectReader({signal}={}) {
+  observer?.({checking:true})
+  try {
+    let info
+    try { info=await probe(signal,3500) }
+    catch(err) {
+      if(!['offline','waking'].includes(err.code))throw err
+      await new Promise(ok=>setTimeout(ok,240))
+      if(signal?.aborted)throw failure('cancelled')
+      info=await probe(signal,5500)
+    }
+    observer?.(info)
+    return info
+  } catch(err) {
+    observer?.({error:err.code})
+    throw err
+  }
+}
 export async function readLink(value,{page=null,tabId=null,signal,onProgress,onBatch}={}) {
   if (signal?.aborted) throw failure('cancelled')
   if (tabId !== null) throw failure('link')
   const request = {url:normalizeLink(value),page:page === null ? null : normalizeLink(page)}
   parseRead(request)
-  const allowed = () => globalThis.window === globalThis.top && sources.includes(globalThis.location?.href)
   if (!allowed()) throw failure('permission')
+  onProgress?.('正在连接对战读取器…')
+  await inspectReader({signal})
+  if (signal?.aborted) throw failure('cancelled')
   let port
-  try { port = chrome.runtime.connect(readerId,{name:channel}) }
-  catch { throw failure('install') }
+  try { port=connectReader() }
+  catch(err) { observer?.({error:err.code}); throw err }
   return new Promise((resolve,reject) => {
-    let done = false, connected = false
+    let done = false
     const finish = (err,data) => {
       if (done) return
       done = true
@@ -95,11 +161,11 @@ export async function readLink(value,{page=null,tabId=null,signal,onProgress,onB
     signal?.addEventListener('abort',abort,{once:true})
     port.onDisconnect.addListener(() => {
       void chrome.runtime.lastError
-      finish(failure(connected ? 'connection' : 'install'))
+      if (!done) observer?.({error:'connection'})
+      finish(failure('connection'))
     })
     port.onMessage.addListener(msg => {
       if (done) return
-      connected = true
       if (!allowed()) return finish(failure('permission'))
       if (msg?.type === 'error') return finish(failure(msg.code))
       if (msg?.type === 'result') return finish(null,msg.data)
@@ -111,6 +177,6 @@ export async function readLink(value,{page=null,tabId=null,signal,onProgress,onB
         onProgress?.(msg.message)
       } catch { finish(failure('cancelled')) }
     })
-    try { port.postMessage(request) } catch { finish(failure('install')) }
+    try { port.postMessage(request) } catch { observer?.({error:'connection'}); finish(failure('connection')) }
   })
 }

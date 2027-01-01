@@ -187,7 +187,13 @@ video{display:block;width:100%;height:100%;background:#060908;object-fit:contain
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.reader-setup{font-size:13px;color:var(--muted);margin-top:15px;line-height:1.7}
+.reader-line{display:flex;gap:7px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin-top:14px}
+.reader-line strong{font-weight:500}
+.reader-line [data-state="ready"]{color:#396438}
+.reader-line [data-state="failed"]{color:#8a4e1a}
+.reader-line .text{font-size:13px;min-height:30px}
+.reader-line [hidden]{display:none}
+.reader-setup{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
 .reader-setup summary{cursor:pointer;width:fit-content;color:var(--forest)}
 .reader-setup summary:focus-visible{outline:2px solid var(--pine);outline-offset:3px}
 .reader-setup>div{background:#f6f8f2;padding:13px 17px;border-radius:10px;margin-top:9px}

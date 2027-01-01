@@ -1,7 +1,7 @@
 import {memory,restore,resume,forget,choose,fromFiles,download} from './files.mjs'
 import {createJob} from './job.mjs'
 import {present,hasUnsaved} from './viewer.mjs'
-import {normalizeLink} from './origin-web.mjs'
+import {normalizeLink,inspectReader,onReaderStatus} from './origin-web.mjs'
 
 const $=id=>document.getElementById(id)
 const list=$('list'),panel=document.querySelector('.render'),entry=$('entry')
@@ -21,7 +21,7 @@ function note(message,callback){
 }
 function controls(){
   const busy=!!task||loading&&!transfer
-  for(const x of [entry.querySelector('input'),$('opened'),$('import'),$('read')])x.disabled=busy
+  for(const x of [entry.querySelector('input'),$('opened'),$('import'),$('read'),$('checkReader'),$('renewReader')])x.disabled=busy
   for(const x of list.querySelectorAll('button'))x.disabled=busy&&!(partial&&task&&!task.cancelled&&x.closest('.battle'))
   for(const x of [$('pick'),$('pickFiles'),$('forget'),$('fetchKit')])x.disabled=loading||!!(task&&!task.waiting)
   $('stop').hidden=!task
@@ -164,6 +164,40 @@ $('opened').onclick=()=>{
  if(!$('setupInfo').open)$('setupInfo').open=true
 }
 $('quickHelp').onclick=()=>$('manual').showModal()
+const readerState=$('readerState')
+let readerProbe=null
+onReaderStatus(info=>{
+ const failed=!!info.error && info.error!=='cancelled'
+ $('renewReader').hidden=!failed
+ readerState.dataset.state=failed?'failed':info.checking||info.error?'idle':'ready'
+ readerState.textContent=info.checking?'连接中…':info.error==='cancelled'?'未检测':
+    failed?(info.error==='install'?'本页未接入':info.error==='waking'?'启动超时':'连接中断'):
+    info.legacy?'已连接 · 旧版未报告版本':'已连接 · '+info.version
+ if(failed)$('setupInfo').open=true
+})
+$('checkReader').onclick=async()=>{
+ if(task||readerProbe)return
+ const ctrl=readerProbe=new AbortController()
+ $('checkReader').disabled=true
+ try{
+   await inspectReader({signal:ctrl.signal})
+   if(bridgeError&&!task){
+     note('')
+     $('headline').textContent='读取器已连接'
+     $('message').textContent='请点击「读取对战」继续。'
+     bridgeError=false
+   }
+ }catch(err){if(!task&&err.name!=='AbortError'){bridgeError=true;note(err.message,()=>$('checkReader').click())}}
+ finally{readerProbe=null;$('checkReader').disabled=!!task}
+}
+let bridgeError=false
+$('renewReader').onclick=()=>{
+ if(task)return
+ const href=new URL(location.href)
+ href.hash=''
+ try{href.hash='link='+encodeURIComponent(normalizeLink($('url').value.trim()))}catch{}
+ window.open(href.href,'_blank','noopener,noreferrer')
+}
 const localTime=new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',hour12:false})
 function showList(result,more=false){
   const prior=partial
@@ -237,6 +271,8 @@ async function start(request){
   if(hasUnsaved()&&(request.file||request.page||request.url?.includes('/replay?'))&&
      !confirm('上一段回放还没有保存。新回放成功后将替换它，继续生成吗？'))return
   note('')
+  readerProbe?.abort()
+  bridgeError=false
   started=performance.now()
   const job=createJob(request,event)
   task=job;holdScreen(job)
@@ -280,6 +316,7 @@ async function start(request){
     $('message').textContent=stopped?'可以重新选择一场对局。':'请检查提示后重试。'
     $('progress').hidden=true
     if(!stopped){
+      bridgeError=['install','offline','waking','connection'].includes(err.code)
       if(err.phase==='kit'){memory.files=[];updateKit()}
       note(err.message+(err.tick?'（第 '+err.tick+' 帧）':''),()=>start(request))
     }

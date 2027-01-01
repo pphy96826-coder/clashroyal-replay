@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>回放工坊 · Replay Studio 1.1.0</title>
+<title>回放工坊 · Replay Studio 1.1.1</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="start.mjs"></script>
@@ -46,9 +46,16 @@
      <button id="import" type="button" class="text"><svg><use href="#upload"/></svg>导入回放文件</button>
      <input hidden type="file" id="html" accept=".replay,.html,.htm">
     </div>
+    <div class="reader-line">
+     <span>读取器 <strong id="readerState" aria-live="polite" data-state="idle">未检测</strong></span>
+     <button type="button" id="checkReader" class="text">检测连接</button>
+     <button type="button" id="renewReader" hidden class="text">新标签页重新打开</button>
+    </div>
     <details id="setupInfo" class="reader-setup">
-      <summary>首次使用链接需安装读取器。导入文件可跳过。</summary>
-      <div><ol>
+      <summary>安装与连接帮助 · 导入文件可跳过</summary>
+      <div><p>已安装但未连接时，在「管理扩展」找到「回放工坊 · 对战读取器」，确认启用并点「重新加载」。在同一浏览器窗口重新打开工坊，点「检测连接」。</p>
+      <p>若菜单显示 “No access needed”，无需给工坊开启所有网站权限。只有读取对战时才会请求确认。</p>
+      <ol>
        <li>下载并解压读取器，保留解压后的文件夹。</li>
        <li>打开 Edge 或 Chrome 的「管理扩展」页，启用「开发人员模式」，点击「加载解压缩的扩展」，选择含 manifest.json 的文件夹。</li>
        <li>刷新本页，粘贴对战链接并点击「读取对战」。在新标签页核对网址后，点击「仅允许这一次」。</li>
