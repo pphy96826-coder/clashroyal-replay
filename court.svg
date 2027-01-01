@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="175" viewBox="0 0 340 175" fill="none">
+ <defs>
+ <linearGradient id="felt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#638165"/><stop offset="1" stop-color="#365a46"/></linearGradient>
+ <pattern id="p" width="20" height="20" patternUnits="userSpaceOnUse"><path fill="#C9DFAD" opacity=".08" d="M0 0h10v10H0zm10 10h10v10H10z"/></pattern>
+ <linearGradient id="edge"><stop stop-color="#779676"/><stop offset="1" stop-color="#A7BC87"/></linearGradient>
+ <g id="piece">
+  <path fill="#344F42" stroke="#85A67B" stroke-width=".7" d="M-9-6H9V6l-5 4H-5l-4-4Z"/>
+  <circle r="7.8" cy="-5" fill="#6F9C78" stroke="#B7C99A" stroke-width="1.2"/>
+  <path d="M-3-6 0-9 3-6 0-3Z" fill="#E1E9B5"/>
+ </g>
+ </defs>
+ <g transform="translate(170 87) rotate(-7) skewX(-5)">
+  <rect x="-116" y="-52" width="232" height="125" rx="14" fill="#0B271E" opacity=".54"/>
+  <rect x="-116" y="-59" width="232" height="125" rx="13" fill="#283D30" stroke="#617F59"/>
+  <rect x="-116" y="-63" width="232" height="122" rx="12" fill="url(#felt)" stroke="url(#edge)" stroke-width="1.8"/>
+  <rect x="-110" y="-58" width="220" height="112" rx="9" fill="url(#p)"/>
+  <path d="M-97 32v7h26m-26-75v-7h26M97 32v7H71m26-75v-7H71" stroke="#B8D0A0" stroke-width="1.7" stroke-linecap="round" opacity=".65"/>
+  <path stroke="#224C48" stroke-width="14" d="M0-62v120"/>
+  <path stroke="#9ABFB4" stroke-width="1" opacity=".65" d="M-5-62V58M5-62V58"/>
+  <path stroke="#E3BE77" stroke-width="11" d="M-11-40h22M-11 36h22"/>
+  <path stroke="#7E6233" stroke-dasharray="1 4" stroke-width="11" d="M-10-40h20M-10 36h20"/>
+  <use href="#piece" x="-87" y="3"/><use href="#piece" x="-53" y="-22"/><use href="#piece" x="-53" y="26"/>
+  <use href="#piece" x="87" y="3"/><use href="#piece" x="53" y="-22"/><use href="#piece" x="53" y="26"/>
+ </g>
+ <circle cx="170" cy="85" r="27" opacity=".38" fill="#1B3027"/>
+ <circle cx="170" cy="82" r="23" stroke="#FFECB5" stroke-width="1.7" fill="#F1CC8A"/>
+ <path d="M164 73q0-2 2-1l14 9q2 1 0 2l-14 9q-2 1-2-1Z" fill="#214535"/>
+ <g stroke="#B5C694" opacity=".8"><path d="M40 40h8m-4-4v8m232 93h10m-5-5v10"/><circle cx="36" cy="130" r="1"/><circle cx="308" cy="45" r="1.5"/></g>
+</svg>

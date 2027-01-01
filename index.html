@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://royale-replay-studio-pw.pphy96826.chatgpt.site/api/browser-kit/; worker-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>回放工坊 · Replay Studio 1.1.0</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-5-2-10-2v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-5 0-7 0-10 2v14"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><path d="M12 2C9 5 5 5 4 5v7q0 7 8 10 8-3 8-10V5q-5 0-8-3Z"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2M3 19l3-9h16l-3 10H4Z"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M3 14v6h18v-6M12 15V3M6 9l6-6 6 6"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="M3 15v6h18v-6M12 2v13m6-6-6 6-6-6"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4q0-2 2-1l13 8q1 1 0 2L8 21q-2 1-2-1Z"/></symbol>
+ <symbol id="fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<header class="top"><div class="bar wrap">
+ <div class="brand"><img src="mark.svg" width="41" height="41" alt=""><div>REPLAY<span>STUDIO</span></div></div>
+ <span class="edition">浏览器版</span>
+ <button type="button" id="help" class="text"><svg><use href="#book"/></svg>使用说明</button>
+</div></header>
+<main class="wrap">
+ <div class="intro"><div><h1>回放工坊</h1><p>选择 RoyaleAPI 对局，在浏览器生成原声回放。</p></div><span class="status"><i></i>浏览器引擎 17.456.270104</span></div>
+ <div class="workspace">
+  <div class="primary">
+   <article class="entry panel">
+    <h2><label for="url">对战链接</label></h2>
+    <form id="entry">
+     <div class="field"><svg><use href="#link"/></svg><input id="url" type="url" inputmode="url" maxlength="2048" spellcheck="false" autocomplete="off" placeholder="https://royaleapi.com/player/…/battles" required></div>
+     <div class="row"><p class="small">支持近期对战、历史页和单场详情</p>
+     <button type="submit" class="main" id="read"><span>读取对战</span><svg><use href="#arrow"/></svg></button></div>
+    </form>
+    <div class="subrow"><button id="opened" type="button" class="text"><svg><use href="#down"/></svg>下载读取器 ZIP</button>
+     <button id="import" type="button" class="text"><svg><use href="#upload"/></svg>导入回放文件</button>
+     <input hidden type="file" id="html" accept=".replay,.html,.htm">
+    </div>
+    <details id="setupInfo" class="reader-setup">
+      <summary>首次使用链接需安装读取器。导入文件可跳过。</summary>
+      <div><ol>
+       <li>下载并解压读取器，保留解压后的文件夹。</li>
+       <li>打开 Edge 或 Chrome 的「管理扩展」页，启用「开发人员模式」，点击「加载解压缩的扩展」，选择含 manifest.json 的文件夹。</li>
+       <li>刷新本页，粘贴对战链接并点击「读取对战」。在新标签页核对网址后，点击「仅允许这一次」。</li>
+      </ol><p>需要登录或验证时，请在 RoyaleAPI 页面手动完成后重试。</p>
+      <button id="quickHelp" type="button" class="text">查看完整说明</button></div>
+     </details>
+    <div class="snapshot" id="localReplay" hidden><span id="localTag"></span>
+     <a id="saveReplay" download class="text"><svg><use href="#down"/></svg>保存单场数据</a>
+    </div>
+   </article>
+   <div id="notice" role="alert" hidden><p></p><button id="retry" class="line" hidden>重试</button></div>
+   <article class="panel kit" id="assets">
+    <div class="media-icon"><svg><use href="#folder"/></svg></div>
+    <div class="kitText"><h2>回放资源<span id="kitTag">未选择</span></h2><p id="kitNote">首次生成需下载约 1.13 GB。选一个保存位置，下载后自动关联。已有 270104 目录可直接选择。</p>
+     <div class="kitExtras"><button type="button" id="fetchKit" class="text"><svg><use href="#down"/></svg>下载并使用</button>
+      <button type="button" id="pauseKit" class="text" hidden>暂停下载</button>
+      <button type="button" id="pickFiles" class="text">手动选文件</button>
+      <button type="button" id="forget" class="text" hidden>移除关联</button></div>
+     <progress id="kitProgress" max="100" hidden aria-label="资源下载进度"></progress>
+     <p id="kitReport" role="status" hidden></p>
+    </div>
+    <button type="button" id="pick" class="line">选择文件夹</button>
+    <input type="file" id="kit" multiple hidden accept=".apk,.gz">
+    <input type="file" id="directory" multiple hidden webkitdirectory>
+   </article>
+   <article id="result" class="panel" hidden>
+    <div class="row"><h2>回放已生成</h2><span id="format"></span></div>
+    <p id="description"></p>
+    <div class="actions"><button id="watch" class="main"><svg><use href="#play"/></svg>观看回放</button>
+    <a id="download" download class="line"><svg><use href="#down"/></svg>保存视频</a>
+    <a id="proof" download class="text">保存校验记录</a></div>
+   </article>
+   <article id="list" class="panel" hidden>
+    <div class="row"><div><h2>选择对局</h2><p id="count"></p></div><button type="button" class="text" id="refresh">重新读取</button></div>
+    <div class="listBody"></div>
+    <div class="pages"><button type="button" id="prev" class="line" hidden>更新对局</button><button type="button" id="next" class="line" hidden>更早对局</button></div>
+   </article>
+  </div>
+  <aside class="panel render">
+    <div id="screen">
+     <div class="screenLabel"><span id="scene">原生回放</span><span class="time" id="clock">20 FPS</span></div>
+     <img src="court.svg" alt="" id="court" width="314" height="168">
+     <canvas id="preview" width="180" height="320" hidden aria-label="生成中的画面预览"></canvas>
+     <div class="screenLabel bottom"><span>1080 × 1920</span><span id="length">立体声</span></div>
+    </div>
+    <div class="task">
+     <div class="row"><h2 id="headline">等待选择对局</h2><button type="button" class="text stop" id="stop" hidden>取消</button></div>
+     <progress id="progress" max="100" value="0" hidden></progress>
+     <p id="message" aria-live="polite">先读取对战页或导入回放文件，核对终局后开始录制。</p>
+     <p id="metrics" hidden></p>
+     <ol class="steps">
+       <li data-s="read"><i>1</i>读取对局</li>
+       <li data-s="battle"><i>2</i>重建战斗</li>
+       <li data-s="render"><i>3</i>绘制画面</li>
+       <li data-s="mux"><i>4</i>合成视频</li>
+     </ol>
+    </div>
+  </aside>
+ </div>
+ <footer><svg><use href="#lock"/></svg><span>由浏览器直接读取 RoyaleAPI。回放数据、游戏资源和成片保留在本机。</span></footer>
+</main>
+<dialog id="viewer" aria-label="原生回放">
+ <div class="player"><video id="video" controls playsinline preload="metadata"></video>
+ <div class="playerBar"><span id="videoTag"></span>
+ <label>倍速 <select id="speed" aria-label="播放速度"><option>0.5</option><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option><option>2</option><option>3</option></select></label>
+ <button type="button" id="expand"><svg><use href="#fullscreen"/></svg>全屏</button>
+ <button type="button" id="leave"><svg><use href="#close"/></svg>关闭</button></div></div>
+</dialog>
+<dialog id="manual" aria-labelledby="guide">
+ <div class="row"><h2 id="guide">使用回放工坊</h2><button id="dismiss" class="text" aria-label="关闭说明"><svg><use href="#close"/></svg></button></div>
+ <p>需要桌面浏览器支持 WebAssembly JSPI、WebGL 2 和 WebCodecs。录制在当前设备完成，无需外部执行端。</p><h3>1　选择本地资源</h3><p>点击「下载并使用」，选择保存位置后等待校验完成。已有 270104 目录可以直接选择。只读取指定文件，逐个校验。首次授权后可在此浏览器复用目录。如不想记住目录，请用「手动选文件」。</p>
+ <h3>2　输入对战链接</h3><p>在 Chrome 或 Edge 解压并加载本站提供的读取器，刷新本页后粘贴链接。每次请在读取器中核对来源页、接收方和请求，再点击「仅允许这一次」。只在浏览器处理所选的对战信息。遇到登录或验证，请在站方页面手动完成。只有编号或已移出近期的对局，请从对应历史页选择。</p>
+ <p>读到单场后，可点「保存单场数据」下载 .replay 文件。使用「导入回放文件」可离线生成，也兼容含完整出牌记录的回放导出 HTML。普通网页另存的文件可能缺少记录。</p>
+ <h3>3　等待生成并保存</h3><p>支持具备完整操作和双方信息的普通 1v1 排位赛及友谊赛。网页未公开的随机种子和起手需要推算，无法核对终局时会停止。不同客户端的历史画面可能略有差异。</p>
+ <p>生成可能需要几分钟，请保持设备唤醒并保留工坊标签页。视频优先保存为 MP4，浏览器不支持时改用 WebM。关闭、刷新或生成另一场前请保存成片。</p>
+ <p class="small">本地工具独立开发，与 Supercell 和 RoyaleAPI 无隶属关系。<a href="credits.html" target="_blank" rel="noopener">开源组件</a></p>
+</dialog>
+</body></html>
