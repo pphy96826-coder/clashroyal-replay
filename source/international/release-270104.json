@@ -1,0 +1,65 @@
+{
+  "apkSHA256": {
+    "base.apk": "3a3b02112e58b0afd2c2eb072618de2aaef0d6d869f0614a40cbc347f463b8ab",
+    "split_config.ar.apk": "ea020b6a30c12b176908902672f34175eb467281ae83366e0ac3c35b427ce1f1",
+    "split_config.arm64_v8a.apk": "e8feea27fbebfa193006c8fe1cb774f736ae905102f1be600417c0be6b25e9bc",
+    "split_config.de.apk": "1ba9a51edc843ac7007decad3579e593fca08c9ec5a5dc56624b7a9ab468b09e",
+    "split_config.en.apk": "94e0c32e4b95acc187a6b4880a6ac0176a5169ed2303d723dbe6b2b37c809552",
+    "split_config.es.apk": "2ab0b77e477c1b0534047181badc7697f2074d8497e2e4ed0cedb6751ba4e99c",
+    "split_config.fr.apk": "64096bc416ef618b9083fe93bafe94836e8cf7c80e6a3febc80c2581118f178e",
+    "split_config.hi.apk": "6496b0a896659006d6e06e3e855c0e876abebca98205ef841ab3e1b920968461",
+    "split_config.in.apk": "e56b05670374f0ebd0dd14f700062057113b8a2443c5e1e3aeeb96f7d6577e1e",
+    "split_config.it.apk": "09fa4b7e92fe22a09d006e1d354f03984ed49bba69ab258e2d3e1e2153638e96",
+    "split_config.ja.apk": "c68d41d2ebb9b0fe6a3058512de8a60c008d90480cc748b423c71c0193702528",
+    "split_config.ko.apk": "085cf2863499a7ef9152811f2984610ae7b620e7b37aaa2b35fc9ec420b77947",
+    "split_config.my.apk": "5a8a6152df64f57acc7e1db8f436284600f1db86f5d57c15dc43c339af2a8228",
+    "split_config.pt.apk": "aeb4b588b8a1da027b70018980d8afbde5bedc126d18f7a7f94af1d23b8ca477",
+    "split_config.ru.apk": "a3f77bda321e778c41934f0f62f2ffdc13ef8e18e2a71ad7cbbcb2ffa99c53a1",
+    "split_config.th.apk": "df2e2aced577a31dcd4ca73dbed9a082ccb467e9ff2879075bc8202b925843df",
+    "split_config.tr.apk": "69994e1107d9123cd9d5920c73a43b364c67bc034be928fc76b617fbca11c6c2",
+    "split_config.vi.apk": "080b600b7c7cd0de3bbd181c0770dfdf7e5071f63c665eece5928e8fea8e9a47",
+    "split_config.xxhdpi.apk": "0b4228543c86b9bd9b8701379c55508fd27556d80f7c75161166288d9d046958",
+    "split_config.zh.apk": "5cce0bee9115a8cc4e021dd23e802af9e489bf51b5a0eda12aa746b34e85b795",
+    "split_install_time_asset_pack.apk": "100fbc0bac1ddd5bc969f8bbd9e1c442b41ba4d4ce68f4ca5b93f386a9bd80c8"
+  },
+  "apkVersion": "17.456.261206",
+  "arch": "arm64-v8a",
+  "engineSHA256": {
+    "build.json": "7fd63ce07c0529c16a7c97e436b2c8311592e7e252f141817da345c2444063a4",
+    "graphics/private/render-guest": "ee93db5428e7e165e6fcc08fdf3fa54f291a3ac41bccb6df81eccaf5ae5530ba",
+    "map-inputs.json": "f1fe6194a079ff75bbcde0a0a2032d5ee4cf25e3a335e8f81224e42c8bf67dc5",
+    "native-catalogue.json": "3ef50c7ae53a7ab887a3d46f832b916931fec677b240f425a2ba4d13eb4388de",
+    "platform-manifest.json": "720050648a0a32163233fbb4c18025745a27da8734b6122689f70db8766d538f",
+    "private/guest": "b176efdce98be8a38adf6e995c11a31084859407b017f51ea41e2a54f564ad72",
+    "private/platform/Image": "6f905cefaef1f76b2b420967b1f65dc1ea3621e68eecf6bdce164cf4132aa195",
+    "private/probe.cpio.gz": "5584d7ca951e35853250e62296f81aea5a578bba525a0259b6375defcc676bbe",
+    "private/recording-angle-15917651/libEGL.dylib": "98b472757d25c9fbc961663600042597f209a2833372f60da122bc9f9be02ba8",
+    "private/recording-angle-15917651/libGLESv2.dylib": "b2b299ef7bf3ab24fdcb0b346b0329d222beeb95e12fb0a704d6a1c8ba7ecef1",
+    "private/render-scene-pins.h": "40a1cf9e851ef32199602fd55a9b1bf3438c8ac6ed14fcb5081de2fa107fb51f",
+    "private/render-start.cpio.gz": "b4d53a29f7de009ffd391aea86ab7bec0d6bb778753060212638008b39ec627c",
+    "render-build.json": "6f1f5d82ee7d213dddc1a658007f932ac87050787a45ccaaf405978bf2a6ff5f",
+    "render-scene-contract.json": "7b90eea81292a1520667f95677cd92c5f16ad9b68c505edad99d4536d9ed45ed",
+    "replay-metadata.json": "402e26148f945e69a8053863c465b4da10662b2380d94ab1b70d97b7f25ad13d",
+    "table-inputs.json": "2ecf79837bbd4e74473158dd01d786d359079ce17424929bdcb181d347282b80",
+    "update-sha256.json": "ab74b2f80f8f95c845f313d002350b6e4df91794e4f6faf838feb1b19aab2f2b"
+  },
+  "files": 561,
+  "fingerprint": "fad12c99f05520f6d83226b7072fcc37ab921c85",
+  "forms": {
+    "sparky-ev1": {
+      "card": 26000033,
+      "form": 1,
+      "formCard": 13000033
+    },
+    "zappies-hero": {
+      "card": 26000052,
+      "form": 2,
+      "formCard": 203000052
+    }
+  },
+  "library": "ca7de24a4ccddd46565d6c6faa5e2273d4a133e083d96227e5266db9511db5c9",
+  "manifestEntries": 13039,
+  "package": "com.supercell.clashroyale",
+  "version": "17.456.270104",
+  "versionCode": 172612006
+}

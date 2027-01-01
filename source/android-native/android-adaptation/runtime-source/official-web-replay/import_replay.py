@@ -26,9 +26,23 @@ def elixir_leaked_from_html(html):
     to team, opponent. None unless both players have exactly one value."""
     values=[];start=0
     for popup in re.finditer(r'class="hp-popup"',html):
-        found=re.findall(r'Elixir Leaked\s*</span>\s*(\d+(?:\.\d+)?)\s*<',html[start:popup.start()])
+        found=re.findall(r'(?:Elixir Leaked|Elixir perdido)\s*</span>\s*(\d+(?:\.\d+)?)\s*<',html[start:popup.start()])
         values.append(float(found[0]) if len(found)==1 else None);start=popup.end()
     return dict(team=values[0],opponent=values[1]) if len(values)==2 and None not in values else None
+
+
+def localized_result(html):
+    """Use an explicit localized result only if the unique crown score agrees."""
+    labels=re.findall(r'<div\s+class="win_loss item">\s*<div\s+class="[^"]*\bribbon\b[^"]*">'
+                      r'\s*(Victoria|Derrota|Empate)\s*</div>',html)
+    scores=re.findall(r'<div\s+class="result_header">\s*<img\s+class="battle_crown"[^>]*>'
+                      r'\s*([0-3])\s*-\s*([0-3])\s*<img\s+class="battle_crown"[^>]*>\s*</div>',html)
+    if len(labels)!=1 or len(scores)!=1:
+        return 'unknown'
+    left,right=scores[0]
+    result='win' if left>right else 'loss' if right>left else 'draw'
+    expected={'Victoria':'win','Derrota':'loss','Empate':'draw'}[labels[0]]
+    return result if result==expected else 'unknown'
 
 
 def attach_elixir_leaked(document, html):
@@ -96,6 +110,9 @@ def convert(payload, *, source_path, source_bytes, parser_digest, card_ids=None)
     for key, value in (card_ids or {}).items():
         if key in ids and ids[key] != value: raise ValueError('source card ID conflicts with known anchor')
         ids[key] = value
+    outcome=payload['replay']['outcome']
+    if outcome=='unknown':
+        outcome=localized_result(source_bytes.decode('utf-8'))
     orientation=payload['source']['source_data_i']
     if type(orientation) is not int or orientation not in (0,1):raise ValueError('mixed/unknown source orientation')
     # Explicit hypothesis for native absolute-coordinate playback. Retain the
@@ -146,7 +163,7 @@ def convert(payload, *, source_path, source_bytes, parser_digest, card_ids=None)
         game_mode=payload['battle'].get('game_mode'),decks=decks,actions=actions,
         requirements=sorted(requirements),unresolved_base_card_ids=sorted(unknown_ids),
         source_duration_seconds=payload['replay']['duration']['timeline_seconds'],
-        source_result=payload['replay']['outcome'],source_action_count=len(events),
+        source_result=outcome,source_action_count=len(events),
         retained_action_count=len(actions),dropped_actions=0,coordinate_transform_applied=False,
         source_to_native_orientation_verified=False,initial_hand_known=False,
         executable=False,client_native_scene_playback_verified=False)
