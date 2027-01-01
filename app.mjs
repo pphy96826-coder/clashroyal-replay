@@ -9,7 +9,7 @@ const clock=seconds=>Math.floor(seconds/60)+':'+String(Math.floor(seconds%60)).p
 const label={read:'读取对局',link:'解析回放',battle:'重建战斗',kit:'校验本地资源',boot:'启动原生画面',render:'正在生成回放',verify:'核对战斗和音画',mux:'合成视频',done:'回放已生成'}
 const steps={read:0,link:0,battle:1,kit:2,boot:2,render:2,verify:3,mux:3,done:4}
 const kitDefault=$('kitNote').textContent
-let task,loading=false,lastPage,step='',started=0,timer,retry,proof,wakeLock
+let task,loading=false,lastPage,partial,pendingGame,step='',started=0,timer,retry,proof,wakeLock
 function note(message,callback){
   $('notice').hidden=!message
   $('notice').querySelector('p').textContent=message||''
@@ -20,7 +20,9 @@ function note(message,callback){
   else $('headline').removeAttribute('title')
 }
 function controls(){
-  for(const x of [entry.querySelector('input'),$('opened'),$('import'),$('read'),...list.querySelectorAll('button')])x.disabled=!!task||loading
+  const busy=!!task||loading&&!transfer
+  for(const x of [entry.querySelector('input'),$('opened'),$('import'),$('read')])x.disabled=busy
+  for(const x of list.querySelectorAll('button'))x.disabled=busy&&!(partial&&task&&!task.cancelled&&x.closest('.battle'))
   for(const x of [$('pick'),$('pickFiles'),$('forget'),$('fetchKit')])x.disabled=loading||!!(task&&!task.waiting)
   $('stop').hidden=!task
   $('read').querySelector('span').textContent=task?'处理中':/\/replay\?/.test($('url').value)?'生成回放':'读取对战'
@@ -61,6 +63,7 @@ $('forget').onclick=()=>pick(async()=>{await forget();$('kitReport').hidden=true
 $('pauseKit').onclick=()=>transfer?.abort()
 $('fetchKit').onclick=()=>pick(async()=>{
   transfer=new AbortController()
+  controls()
   const bar=$('kitProgress'),caption=$('kitReport')
   $('fetchKit').hidden=true
   $('pauseKit').hidden=false
@@ -73,7 +76,10 @@ $('fetchKit').onclick=()=>pick(async()=>{
     })
     caption.textContent='下载完成，已关联 21 个 APK 和 1 个运行镜像。'
   }catch(e){
-    caption.textContent=transfer.signal.aborted?'已暂停。再次下载时选择原目录即可继续。':''
+    if(transfer.signal.aborted)caption.textContent='已暂停。再次下载时选择原目录即可继续。'
+    else if(!bar.value)caption.hidden=true
+    if(e.name==='NotAllowedError'||e.name==='SecurityError')throw Error('没有目标文件夹的读写权限。请重新选择目录并允许保存。')
+    if(e.name==='NoModificationAllowedError')throw Error('资源文件正在使用中。请关闭其他下载任务后再选原目录。')
     if(e.name==='QuotaExceededError')throw Error('磁盘空间不足，释放空间后可从原目录继续。')
     throw e
   }finally{
@@ -100,6 +106,11 @@ function locationStep(which){
 }
 let replayURL
 function event(d){
+  if(d.type==='list'){
+    if(!partial && !task)return
+    showList(d.list,true)
+    return
+  }
   if(d.type==='snapshot'){
     if(replayURL)URL.revokeObjectURL(replayURL)
     replayURL=URL.createObjectURL(new Blob([d.html],{type:'application/octet-stream'}))
@@ -126,7 +137,7 @@ function event(d){
   if(k!==step)locationStep(k)
   $('headline').textContent=d.needsFiles?'等待本地资源':label[k]
   const line=message+(d.verified?' · '+d.verified+' / '+d.count:'')+(d.attempt>1?' · 第 '+d.attempt+' 次':'')
-  if($('message').textContent!==line)$('message').textContent=line
+  if(!pendingGame&&$('message').textContent!==line)$('message').textContent=line
   const bar=$('progress')
   bar.hidden=!!d.needsFiles
   if(k==='render'){
@@ -153,21 +164,40 @@ $('opened').onclick=()=>{
  if(!$('setupInfo').open)$('setupInfo').open=true
 }
 $('quickHelp').onclick=()=>$('manual').showModal()
-function showList(result){
-  lastPage=result
+const localTime=new Intl.DateTimeFormat('zh-CN',{dateStyle:'medium',timeStyle:'short',hour12:false})
+function showList(result,more=false){
+  const prior=partial
+  const first=!prior
   const body=list.querySelector('.listBody')
-  body.replaceChildren()
+  const prefix=prior?.url===result.url && prior.battles.length<=result.battles.length &&
+    prior.battles.every((g,i)=>JSON.stringify(g)===JSON.stringify(result.battles[i]))
+  if(!prefix)body.replaceChildren()
+  partial=more?result:null
+  if(!more)lastPage=result
   const possible=result.battles.filter(x=>x.playable).length
-  $('count').textContent='共 '+result.battles.length+' 场 · '+possible+' 场有可读取的回放'
-  for(const game of result.battles){
+  $('count').textContent=(more?'已读取 ':'共 ')+result.battles.length+' 场 · '+possible+' 场有可读取的回放'+(more?' · 正在补齐列表':'')
+  for(const game of result.battles.slice(prefix?prior.battles.length:0)){
     const el=item('div',undefined,'battle'),info=item('div')
-    const time=new Date(game.time*1000).toLocaleString('zh-CN',{dateStyle:'medium',timeStyle:'short',hour12:false})
+    const time=localTime.format(new Date(game.time*1000))
     info.append(item('h3',game.team+'  '+(game.score||'vs')+'  '+game.opponent),
       item('p',[time,game.mode,game.tag].filter(Boolean).join(' · ')))
     el.append(info)
     if(game.playable){
       const btn=item('button','生成回放','main')
-      btn.onclick=()=>start({url:game.url,page:result.url,tabId:result.tabId})
+      const choice={url:game.url,page:result.url,tabId:result.tabId}
+      btn.onclick=()=>{
+        if(!partial||!task)return start(choice)
+        const cancel=pendingGame?.url===choice.url
+        for(const b of body.querySelectorAll('[aria-pressed="true"]')){
+          b.removeAttribute('aria-pressed');b.textContent='生成回放'
+        }
+        pendingGame=cancel?null:choice
+        if(!cancel){
+          btn.setAttribute('aria-pressed','true')
+          btn.textContent='已选中 · 取消'
+        }
+        $('message').textContent=cancel?$('count').textContent:'已选中 '+game.tag+'，列表读完后将请求单场授权。'
+      }
       el.append(btn)
     }else el.append(item('span',game.reason,'small'))
     body.append(el)
@@ -179,10 +209,11 @@ function showList(result){
   $('refresh').onclick=()=>start({url:result.url,tabId:result.tabId})
   list.hidden=false
   locationStep('link')
-  $('headline').textContent='请选择一场对局'
-  $('message').textContent=$('count').textContent
-  $('progress').hidden=true
-  if(innerWidth<=800)list.scrollIntoView({block:'start'})
+  $('headline').textContent=more?'正在补齐对战':'请选择一场对局'
+  if(!pendingGame)$('message').textContent=$('count').textContent
+  $('progress').hidden=!more
+  if(first&&innerWidth<=800)list.scrollIntoView({block:'start'})
+  controls()
 }
 async function holdScreen(owner){
   if(!navigator.wakeLock||document.hidden||wakeLock)return
@@ -202,13 +233,16 @@ function finish(){
   controls()
 }
 async function start(request){
-  if(task||loading)return
+  if(task||loading&&!transfer)return
   if(hasUnsaved()&&(request.file||request.page||request.url?.includes('/replay?'))&&
      !confirm('上一段回放还没有保存。新回放成功后将替换它，继续生成吗？'))return
   note('')
   started=performance.now()
   const job=createJob(request,event)
   task=job;holdScreen(job)
+  partial=null
+  pendingGame=null
+  let nextGame
   resetPreview()
   if(!request.page)list.hidden=true
   $('clock').textContent='0:00'
@@ -218,7 +252,10 @@ async function start(request){
   try{
     const output=await job.run()
     if(job.cancelled)return
-    if(output.kind==='list'){showList(output);return}
+    if(output.kind==='list'){
+      if(pendingGame&&output.battles.some(g=>g.playable&&g.url===pendingGame.url))nextGame=pendingGame
+      showList(output);return
+    }
     proof=output.proof
     present(output)
     locationStep('done')
@@ -229,6 +266,15 @@ async function start(request){
   }catch(err){
     const stopped=job.cancelled||err.name==='AbortError'
     if(stopped)resetPreview()
+    if(partial){
+      if(stopped||['more_timeout','connection','timeout','reader_timeout'].includes(err.code)){
+        lastPage=partial
+        $('count').textContent='仅显示已读取的 '+partial.battles.length+' 场 · 列表未读完，可刷新补齐'
+      }else{
+        list.hidden=true;lastPage=null
+      }
+      partial=null
+    }
     locationStep('')
     $('headline').textContent=stopped?'已取消':'未能完成'
     $('message').textContent=stopped?'可以重新选择一场对局。':'请检查提示后重试。'
@@ -237,7 +283,16 @@ async function start(request){
       if(err.phase==='kit'){memory.files=[];updateKit()}
       note(err.message+(err.tick?'（第 '+err.tick+' 帧）':''),()=>start(request))
     }
-  }finally{if(task===job)finish()}
+  }finally{
+    if(task===job){
+      pendingGame=null
+      for(const b of list.querySelectorAll('[aria-pressed="true"]')){
+        b.removeAttribute('aria-pressed');b.textContent='生成回放'
+      }
+      finish()
+      if(nextGame&&!job.cancelled)start(nextGame)
+    }
+  }
 }
 $('stop').onclick=()=>{if(task){$('stop').disabled=true;task.abort();$('stop').disabled=false}}
 $('retry').onclick=()=>retry?.()

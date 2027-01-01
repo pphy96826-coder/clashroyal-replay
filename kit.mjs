@@ -9,9 +9,12 @@ export const folderName='Replay-Studio-270104-'+signature.slice(0,8)
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
 const invalid=()=>{throw Error('资源清单与当前工坊版本不匹配，请更新工坊。')}
 export async function manifest(files){
- const r=await fetch(new URL('./platform/kit.json',import.meta.url),{credentials:'omit',redirect:'error'})
- if(!r.ok)invalid()
- const data=await r.arrayBuffer()
+ let data
+ try{
+  const r=await fetch(new URL('./platform/kit.json',import.meta.url),{credentials:'omit',redirect:'error'})
+  if(!r.ok)throw Error()
+  data=await r.arrayBuffer()
+ }catch{throw Error('未能读取资源清单，请刷新工坊后重试。')}
  if(await hash(data)!==signature)invalid()
  const doc=JSON.parse(new TextDecoder().decode(data))
  if(doc.revision!==revision||doc.imageBytes!==publicImage.raw||doc.split!==8388608||
@@ -28,15 +31,31 @@ export async function manifest(files){
 }
 const conflict=()=>{throw Error('发现内容不同的本地文件，已保留原件。请换一个空目录。')}
 const abort=s=>{if(s.aborted)throw s.reason}
+function downloadError(status,timeout,kind){
+ const more='请稍后点「下载并使用」并选择原目录续传。'
+ if(timeout)return Error('下载中断，资源服务 90 秒未返回数据。'+more)
+ if(status===404||status===410)return Error('下载中断，资源服务找不到所需分片（HTTP '+status+'）。'+more)
+ if(status===401||status===403)return Error('下载中断，资源服务拒绝访问（HTTP '+status+'）。'+more)
+ if(status===429)return Error('下载中断，资源服务请求过多（HTTP 429）。'+more)
+ if(status)return Error('下载中断，资源服务返回 HTTP '+status+'。'+more)
+ if(['digest','size','length'].includes(kind))return Error('下载内容校验失败，已停止写入。'+more)
+ return Error('下载中断，浏览器未能读取资源。请检查网络连接，重选原目录可续传。')
+}
 async function getBlock(id,len,signal){
  for(let attempt=0;attempt<3;attempt++){
    abort(signal)
    const ctl=new AbortController(),stop=()=>ctl.abort()
    signal.addEventListener('abort',stop,{once:true})
-   const timeout=setTimeout(stop,90000)
+   let timeout,stalled=false,status=0
+   function arm(){
+     clearTimeout(timeout)
+     timeout=setTimeout(()=>{stalled=true;stop()},90000)
+   }
+   arm()
    try{
      const r=await fetch(endpoint+id,{signal:ctl.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})
-     if(!r.ok||!r.body)throw Error('http')
+     if(r.status!==200||!r.body){status=r.status;throw Error('http')}
+     arm()
      const length=r.headers.get('Content-Length')
      if(length!==null&&Number(length)!==len)throw Error('length')
      const reader=r.body.getReader(),buf=new Uint8Array(len)
@@ -46,14 +65,15 @@ async function getBlock(id,len,signal){
        if(done)break
        if(at+value.length>len){await reader.cancel();throw Error('size')}
        buf.set(value,at);at+=value.length
+       if(value.length)arm()
      }
      if(at!==len||await hash(buf)!==id)throw Error('digest')
      return buf
    }catch(error){
      ctl.abort()
      abort(signal)
-     if(attempt===2)throw Error(['digest','size','length'].includes(error.message)?
-       '下载内容校验失败，已停止写入。可在原目录继续。':'下载中断，已保留校验通过的部分。请稍后重选原目录继续。')
+     clearTimeout(timeout)
+     if(attempt===2)throw downloadError(status,stalled,error.message)
      await new Promise(ok=>setTimeout(ok,600*(attempt+1)))
    }finally{
      clearTimeout(timeout)

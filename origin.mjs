@@ -21,7 +21,10 @@ const ERRORS = {
   source: '回放数据缺失或不一致，无法导入。',
   list: '未找到可确认的对战记录。',
   connection: '无法连接或标签页已关闭，请重试。',
-  timeout: '读取超时，请稍后重试。',
+  timeout: '读取对战超时。请检查 RoyaleAPI 标签页后重试。',
+  page_timeout: 'RoyaleAPI 对战页加载超时。请在浏览器确认该页能正常打开后重试。',
+  more_timeout: '读取更早对战超时。可先选择已读到的对局，或刷新列表补齐。',
+  replay_timeout: '所选单场的回放数据返回超时，请重试这一场。',
   permission: '请从扩展页面打开，并允许扩展读取 royaleapi.com。',
   changed: '选中的对战页已关闭或已切换，请重新选择已打开的标签页。',
   cancelled: '读取已取消。'
@@ -70,10 +73,13 @@ async function inTab(expected, op, key, query) {
   if (challenge.test(document.title)) return {error:'challenge'}
   if (op === 'current') return {confirmed:true}
   if (op === 'page') {
+    // Wait for the parsed document, not all images, ads and subframes.
+    if (document.readyState === 'loading') return {waiting:true}
     const root = document.getElementById('scrolling_battle_container') || document
     const rows = root.querySelectorAll('div.battle[data-timestamp]')
     if (!rows.length) {
       if (document.querySelector('form[action^="/login"]')) return {error:'login'}
+      if (document.readyState !== 'complete') return {waiting:true}
       return {error:'list'}
     }
     if (rows.length > 100) return {error:'list'}
@@ -407,7 +413,7 @@ export async function openLists() {
   return rows.map(publicListTab).filter(Boolean)
 }
 
-async function collect(page, wanted, signal, progress, selected) {
+async function collect(page, wanted, signal, progress, selected, onBatch) {
   const started = performance.now(), key = crypto.randomUUID()
   let tabId, documentId, fresh = false, preserve = false, pending = false
   const tab = async () => {
@@ -429,7 +435,7 @@ async function collect(page, wanted, signal, progress, selected) {
     // reload. A previous document could be cached and no longer visible.
     const target = documentId && op!=='current' ? {tabId,documentIds:[documentId]} : {tabId,frameIds:[0]}
     const [entry] = await chrome.scripting.executeScript({
-      target, world:'ISOLATED', func:inTab, args:[page.url,op,key,query]
+      target, world:'ISOLATED', injectImmediately:true, func:inTab, args:[page.url,op,key,query]
     })
     check(entry?.frameId === 0 && entry.documentId && entry.result,'connection')
     documentId ??= entry.documentId
@@ -441,14 +447,18 @@ async function collect(page, wanted, signal, progress, selected) {
     checkSignal(signal)
     verify(await tab())
     checkSignal(signal)
-    let abort
+    let abort, timer
+    const code = op==='scroll'?'more_timeout':op==='replay'?'replay_timeout':'page_timeout'
     try {
       pending = true
       const cancelled = new Promise((_,reject) => {
         abort = () => reject(new DOMException('读取已取消。','AbortError'))
         signal?.addEventListener('abort',abort,{once:true})
       })
-      const result = await Promise.race([exec(op,query),cancelled])
+      const deadline = new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Object.assign(new Error(ERRORS[code]),{code})),op==='page'?12000:46000)
+      })
+      const result = await Promise.race([exec(op,query),cancelled,deadline])
       pending = false
       const current = await tab()
       verify(current)
@@ -457,10 +467,13 @@ async function collect(page, wanted, signal, progress, selected) {
       // the original live document, not to the tab spinner.
       check(current.url === page.url && !current.pendingUrl,'changed')
       checkSignal(signal)
-      check((await exec('current')).confirmed === true,'changed')
+      check((await Promise.race([exec('current'),cancelled,deadline])).confirmed === true,'changed')
       checkSignal(signal)
       return result
-    } finally { signal?.removeEventListener('abort',abort) }
+    } catch(error) {
+      if(error?.code==='timeout')fail(code)
+      throw error
+    } finally { clearTimeout(timer);signal?.removeEventListener('abort',abort) }
   }
   try {
     progress(selected===null?'正在打开 RoyaleAPI 对战页…':'正在读取你选择的对战页…')
@@ -482,23 +495,26 @@ async function collect(page, wanted, signal, progress, selected) {
     }
     if (tabId === undefined) {
       checkSignal(signal)
-      tabId = (await chrome.tabs.create({url:page.url,active:true})).id
+      tabId = (await chrome.tabs.create({url:page.url,active:!onBatch})).id
       fresh = true
-    } else if(selected===null) await chrome.tabs.update(tabId,{active:true})
+    } else if(selected===null && !onBatch) await chrome.tabs.update(tabId,{active:true})
+    let first
     for (;;) {
       checkSignal(signal)
       const current = await tab()
       verify(current)
-      if (current.status === 'complete' && !current.pendingUrl) {
-        check(current.url === page.url,'wrong_match')
-        break
+      if (current.url === page.url && !current.pendingUrl) {
+        if (!first) progress('正在读取对战列表…')
+        first = await read('page')
+        if (!first.waiting) break
       }
-      check(performance.now()-started < 45000,'timeout')
-      await new Promise(resolve => setTimeout(resolve,200))
+      check(performance.now()-started < 45000,'page_timeout')
+      await new Promise(resolve => setTimeout(resolve,125))
     }
-    progress('正在读取对战列表…')
-    const first = await read('page')
     const battles = new Map()
+    const snapshot = () => ({kind:'list',url:normalizeLink(page.url),...(selected===null?{}:{tabId}),
+      battles:[...battles.values()].sort((a,b)=>b.time-a.time),...links(page,first.pages)})
+    let shown=0
     let body = first.body, before = Infinity, batches = 0
     const scroll = page.player && page.path.endsWith('/battles')
     while (true) {
@@ -546,7 +562,11 @@ async function collect(page, wanted, signal, progress, selected) {
       }
       if (!scroll) break
       check(next > 0 && next < before && ++batches <= 100,'list')
-      check(performance.now()-started < 130000,'timeout')
+      if (!wanted && onBatch && battles.size>shown) {
+        onBatch(snapshot())
+        shown=battles.size
+      }
+      check(performance.now()-started < 130000,'more_timeout')
       before = next
       progress('正在读取更早对战，已找到 '+battles.size+' 场…')
       body = (await read('scroll',String(before))).body
@@ -554,7 +574,7 @@ async function collect(page, wanted, signal, progress, selected) {
     }
     if (wanted) fail('absent')
     check(battles.size,'list')
-    return {kind:'list',url:normalizeLink(page.url),...(selected===null?{}:{tabId}),battles:[...battles.values()].sort((a,b) => b.time-a.time),...links(page,first.pages)}
+    return snapshot()
   } catch (error) {
     if (signal?.aborted) {
       if (pending && documentId) await exec('stop').catch(() => {})
@@ -563,9 +583,12 @@ async function collect(page, wanted, signal, progress, selected) {
     if (['login','challenge','denied'].includes(error.code)) {
       preserve = true
       if(selected===null)held = {tabId,url:page.url}
-      else if(error.code==='login'||error.code==='challenge'){
+      if(error.code==='login'||error.code==='challenge'){
         const current=await tab()
-        if(current?.url===page.url)await chrome.tabs.update(tabId,{active:true}).catch(()=>{})
+        const target=current?.pendingUrl||current?.url||''
+        if(target===page.url||target.startsWith(page.url+(page.query.size?'&':'?')+'__cf_chl_')||
+          /^https:\/\/royaleapi\.com\/login(?:[/?#]|$)/.test(target))
+          await chrome.tabs.update(tabId,{active:true}).catch(()=>{})
       }
     }
     if (Object.hasOwn(ERRORS,error.code)) throw error
@@ -582,7 +605,7 @@ async function collect(page, wanted, signal, progress, selected) {
   }
 }
 
-export async function readLink(url,{page=null, tabId=null, signal, onProgress}={}) {
+export async function readLink(url,{page=null, tabId=null, signal, onProgress, onBatch}={}) {
   checkSignal(signal)
   const input = parse(url)
   let source = input
@@ -598,6 +621,6 @@ export async function readLink(url,{page=null, tabId=null, signal, onProgress}={
   check(globalThis.chrome?.scripting?.executeScript && chrome.tabs?.create && globalThis.navigator?.locks,'permission')
   return navigator.locks.request('royaleapi-origin-read',{ifAvailable:true}, lock => {
     check(lock,'reading')
-    return collect(source,input.replay ? input : null,signal,msg => onProgress?.(msg),tabId)
+    return collect(source,input.replay ? input : null,signal,msg => onProgress?.(msg),tabId,onBatch)
   })
 }

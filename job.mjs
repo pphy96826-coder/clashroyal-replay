@@ -14,7 +14,8 @@ export function createJob(request,events){
       return {html,kind:'replay'}
     }
     return await readLink(normalizeLink(request.url),{page:request.page||null,tabId:request.tabId??null,signal,
-      onProgress:message=>events({type:'step',step:'read',message})})
+      onBatch:list=>{if(!signal.aborted)events({type:'list',list})},
+      onProgress:message=>{if(!signal.aborted)events({type:'step',step:'read',message})}})
   }
   function abort(){ctrl.abort();worker?.terminate()}
   function supply(){
