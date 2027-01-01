@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://royale-replay-studio-pw.pphy96826.chatgpt.site/api/browser-kit/; worker-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://royale-replay-studio-pw.pphy96826.chatgpt.site/api/browser-kit/ https://royale-replay-studio-pw.pphy96826.chatgpt.site/api/browser-placements; worker-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; base-uri 'none'; frame-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>回放工坊 · Replay Studio 1.1.1</title>
+<title>回放工坊 · Replay Studio 1.2.0</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="start.mjs"></script>
@@ -46,6 +46,12 @@
      <button id="import" type="button" class="text"><svg><use href="#upload"/></svg>导入回放文件</button>
      <input hidden type="file" id="html" accept=".replay,.html,.htm">
     </div>
+    <div class="shareBox">
+     <label class="checkLine"><input type="checkbox" id="agree" autocomplete="off" aria-describedby="shareTerms"><span>同意共享去标识的对局数据，用于改进回放</span></label>
+     <p id="shareTerms">仅查看列表无需同意。生成前须勾选，读取器会按顺序补读本页可用对局，最多 100 局。落点、操作时间、卡组、阵营和方向、双方杯数或联赛分、可用排名、模式及对战时间将经工坊网站存入维护者的 GitHub 私有仓库。</p>
+     <details><summary>共享范围与撤回</summary><p>导入文件和链接适用同一规则。不上传昵称、玩家标签、链接、原文件、资源包或视频。对战数据与公开信息组合仍可能识别比赛。未提交的对局暂存于此浏览器，重新勾选后续传。取消勾选会停止后续共享并清除本机待提交项，已提交的记录会保留。</p><p>失败报告仅在点击「单独上传失败对局」后另行提交去标识的对局数据、阶段、错误分类和可用校验差异。</p></details>
+     <div class="shareState"><span id="shareStatus" role="status"></span><button type="button" class="text" id="syncNow" hidden>重试提交</button></div>
+    </div>
     <div class="reader-line">
      <span>读取器 <strong id="readerState" aria-live="polite" data-state="idle">未检测</strong></span>
      <button type="button" id="checkReader" class="text">检测连接</button>
@@ -66,7 +72,8 @@
      <a id="saveReplay" download class="text"><svg><use href="#down"/></svg>保存单场数据</a>
     </div>
    </article>
-   <div id="notice" role="alert" hidden><p></p><button id="retry" class="line" hidden>重试</button></div>
+   <div class="readState" id="readState" hidden><span role="status" id="reading"></span><button class="text" type="button" id="stopRead">停止读取</button></div>
+   <div id="notice" role="alert" hidden><div><p></p><div id="sendIssue"></div></div><button id="retry" class="line" hidden>重试</button></div>
    <article class="panel kit" id="assets">
     <div class="media-icon"><svg><use href="#folder"/></svg></div>
     <div class="kitText"><h2>回放资源<span id="kitTag">未选择</span></h2><p id="kitNote">首次生成需下载约 1.13 GB。选一个保存位置，下载后自动关联。已有 270104 目录可直接选择。</p>
@@ -81,6 +88,12 @@
     <input type="file" id="kit" multiple hidden accept=".apk,.gz">
     <input type="file" id="directory" multiple hidden webkitdirectory>
    </article>
+   <article class="panel" id="queuePanel" hidden>
+    <div class="row queueHead"><h2>生成队列</h2><div class="queueTools"><button type="button" id="pauseBatch" class="text">暂停队列</button><button type="button" id="clearQueue" class="text">清空待处理</button><button type="button" id="clearDone" class="text">清理已结束</button></div></div>
+    <p role="status" class="small" id="queuedCount"></p>
+    <div id="queueList"></div>
+    <p class="small">单局失败会继续下一局。失败报告仅在点击上传后单独提交，不含原文件、昵称和标签。</p>
+   </article>
    <article id="result" class="panel" hidden>
     <div class="row"><h2>回放已生成</h2><span id="format"></span></div>
     <p id="description"></p>
@@ -90,6 +103,11 @@
    </article>
    <article id="list" class="panel" hidden>
     <div class="row"><div><h2>选择对局</h2><p id="count"></p></div><button type="button" class="text" id="refresh">重新读取</button></div>
+    <div id="batchBar" hidden>
+     <div class="row selectRow"><label class="checkLine"><input type="checkbox" id="selectAll" autocomplete="off">全选可用对局</label><span id="selectedCount"></span><button type="button" id="addBatch" class="main">排队生成</button></div>
+     <label class="checkLine savePref"><input type="checkbox" id="autoSave">自动保存到指定目录</label>
+     <p class="small">最多 50 局，按列表顺序逐局生成。未自动保存的成片请在关闭页面前下载。</p>
+    </div>
     <div class="listBody"></div>
     <div class="pages"><button type="button" id="prev" class="line" hidden>更新对局</button><button type="button" id="next" class="line" hidden>更早对局</button></div>
    </article>
@@ -115,7 +133,7 @@
     </div>
   </aside>
  </div>
- <footer><svg><use href="#lock"/></svg><span>由浏览器直接读取 RoyaleAPI。回放数据、游戏资源和成片保留在本机。</span></footer>
+ <footer><svg><use href="#lock"/></svg><span>回放在浏览器生成，资源和视频保留在本机。仅按你的选择共享去标识的对局数据。</span></footer>
 </main>
 <dialog id="viewer" aria-label="原生回放">
  <div class="player"><video id="video" controls playsinline preload="metadata"></video>
@@ -129,7 +147,8 @@
  <p>需要桌面浏览器支持 WebAssembly JSPI、WebGL 2 和 WebCodecs。录制在当前设备完成，无需外部执行端。</p><h3>1　选择本地资源</h3><p>点击「下载并使用」，选择保存位置后等待校验完成。已有 270104 目录可以直接选择。只读取指定文件，逐个校验。首次授权后可在此浏览器复用目录。如不想记住目录，请用「手动选文件」。</p>
  <h3>2　输入对战链接</h3><p>在 Chrome 或 Edge 解压并加载本站提供的读取器，刷新本页后粘贴链接。每次请在读取器中核对来源页、接收方和请求，再点击「仅允许这一次」。只在浏览器处理所选的对战信息。遇到登录或验证，请在站方页面手动完成。只有编号或已移出近期的对局，请从对应历史页选择。</p>
  <p>读到单场后，可点「保存单场数据」下载 .replay 文件。使用「导入回放文件」可离线生成，也兼容含完整出牌记录的回放导出 HTML。普通网页另存的文件可能缺少记录。</p>
- <h3>3　等待生成并保存</h3><p>支持具备完整操作和双方信息的普通 1v1 排位赛及友谊赛。网页未公开的随机种子和起手需要推算，无法核对终局时会停止。不同客户端的历史画面可能略有差异。</p>
+ <h3>3　共享与排队</h3><p>勾选同意后可生成。请使用读取器 1.2.0 及以上版本，确认补读本页后，按需勾选并点击「排队生成」。若已读取列表，请在同意后重新读取。遇到登录或验证会暂停，请在 RoyaleAPI 标签页手动完成后继续。</p>
+ <h3>4　等待生成并保存</h3><p>支持具备完整操作和双方信息的普通 1v1 排位赛及友谊赛。网页未公开的随机种子和起手需要推算，无法核对终局时会停止。不同客户端的历史画面可能略有差异。</p>
  <p>生成可能需要几分钟，请保持设备唤醒并保留工坊标签页。视频优先保存为 MP4，浏览器不支持时改用 WebM。关闭、刷新或生成另一场前请保存成片。</p>
  <p class="small">本地工具独立开发，与 Supercell 和 RoyaleAPI 无隶属关系。<a href="credits.html" target="_blank" rel="noopener">开源组件</a></p>
 </dialog>

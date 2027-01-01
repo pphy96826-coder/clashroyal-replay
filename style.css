@@ -203,3 +203,33 @@ video{display:block;width:100%;height:100%;background:#060908;object-fit:contain
 
 #startStatus:not([hidden]){padding:12px 20px;display:flex;justify-content:center;align-items:center;gap:12px;background:#fff7e8;color:#714a1b}
 #startStatus button[hidden]{display:none}
+
+/* Keep consent, read progress, and local video results visually separate. */
+.shareBox,#batchBar{margin-top:16px;padding:15px 17px;background:var(--pale);border:1px solid var(--border);border-radius:13px}
+.shareBox p,.shareBox summary,.shareState,.savePref,.selectRow>span,.queueTools button,#sendIssue button,.readState{font-size:13px;line-height:1.65}
+.shareBox p,.savePref{margin-top:7px;color:var(--muted)}
+.shareBox details{margin-top:5px}
+.shareBox summary{cursor:pointer;color:var(--forest);width:fit-content}
+.checkLine,.readState,.shareState,.queueItem,.queueTools{display:flex;align-items:center;gap:10px}
+.checkLine{font-weight:600;cursor:pointer;line-height:1.5;font-size:14px}
+.shareState,.readState{justify-content:space-between;color:var(--forest)}
+.readState{border:1px solid var(--border);background:var(--paper);border-radius:12px;padding:13px 19px}
+.shareState{margin-top:7px}
+.shareState button,.readState button{font-size:13px}
+input[type=checkbox]{flex:none;accent-color:var(--pine);width:18px;height:18px;margin:0;cursor:pointer}
+input[type=checkbox]:focus-visible,summary:focus-visible{outline:2px solid var(--forest);outline-offset:4px}
+.selectRow,.queueHead,.queueTools{flex-wrap:wrap}
+.selectRow .main{padding:10px 16px;min-height:40px;font-size:14px}
+.selectRow>span{color:var(--muted);margin-right:auto}
+.savePref{font-size:13px}
+#batchBar p{margin-top:5px;font-size:12px}
+.battle>div{flex:1 1 auto;min-width:0}
+.queueTools{column-gap:15px}
+#queueList{max-height:410px;overflow-y:auto;margin:11px 0}
+.queueItem{justify-content:space-between;padding:13px 1px;flex-wrap:wrap;border-top:1px solid var(--border);gap:6px 12px}
+.queueItem h3{font-size:14px}
+.queueItem p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#sendIssue button{margin-top:8px;text-decoration:underline;text-underline-offset:3px}
+#notice>div{min-width:0;overflow-wrap:anywhere}
+#queuePanel .small{font-size:13px;margin-top:4px}
+@media(max-width:600px){.shareBox,#batchBar{padding:12px}.battle{gap:8px}.battle h3{font-size:14px}.battle p{font-size:12px}.battle button.main{padding:7px 10px}.selectRow .main{flex:1 1 100%}.queueHead{gap:6px}.readState{align-items:flex-start}.checkLine{align-items:flex-start}.shareBox input{margin-top:2px}}
