@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>回放工坊 · Replay Studio 1.2.0</title>
+<title>回放工坊 · Replay Studio 1.4.0</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="start.mjs"></script>
@@ -31,8 +31,13 @@
  <span class="edition">浏览器版</span>
  <button type="button" id="help" class="text"><svg><use href="#book"/></svg>使用说明</button>
 </div></header>
-<main class="wrap">
- <div class="intro"><div><h1>回放工坊</h1><p>选择 RoyaleAPI 对局，在浏览器生成原声回放。</p></div><span class="status"><i></i>浏览器引擎 17.456.270104</span></div>
+<main class="wrap" data-live="1" data-rolling="1" data-preview="site-check" data-phases="6">
+ <div class="intro"><div><h1>回放工坊</h1><p>选择 RoyaleAPI 对局，在浏览器里边生成边看。</p></div><span class="status"><i></i>浏览器引擎 17.456.270104</span></div>
+ <div class="row"><label><input id="previewFast" disabled type="checkbox" autocomplete="off"> 加速生成</label>
+ <small>默认使用标准版。本页开始生成后锁定模式，切换请另开标签页。</small></div>
+ <small id="modeUpgrade" role="status">加速组件正在更新。若此提示一直显示，请等当前任务结束并保存成片，关闭所有工坊标签页后再打开。</small>
+ <div id="liveSettings"><label><input type="checkbox" id="liveToggle" disabled autocomplete="off"> 边生成边看</label>
+ <small>仅限单场，勾选后自动开启加速。缓冲后开始播放，电脑忙时可能需要多等一会儿。</small></div>
  <div class="workspace">
   <div class="primary">
    <article class="entry panel">
@@ -92,7 +97,7 @@
     <div class="row queueHead"><h2>生成队列</h2><div class="queueTools"><button type="button" id="pauseBatch" class="text">暂停队列</button><button type="button" id="clearQueue" class="text">清空待处理</button><button type="button" id="clearDone" class="text">清理已结束</button></div></div>
     <p role="status" class="small" id="queuedCount"></p>
     <div id="queueList"></div>
-    <p class="small">单局失败会继续下一局。失败报告仅在点击上传后单独提交，不含原文件、昵称和标签。</p>
+    <p class="small">成片请在关闭页面前保存。单局失败会继续下一局。失败报告仅在点击上传后单独提交，不含原文件、昵称和标签。</p>
    </article>
    <article id="result" class="panel" hidden>
     <div class="row"><h2>回放已生成</h2><span id="format"></span></div>
@@ -106,7 +111,13 @@
     <div id="batchBar" hidden>
      <div class="row selectRow"><label class="checkLine"><input type="checkbox" id="selectAll" autocomplete="off">全选可用对局</label><span id="selectedCount"></span><button type="button" id="addBatch" class="main">排队生成</button></div>
      <label class="checkLine savePref"><input type="checkbox" id="autoSave">自动保存到指定目录</label>
-     <p class="small">最多 50 局，按列表顺序逐局生成。未自动保存的成片请在关闭页面前下载。</p>
+     <label class="checkLine savePref" for="parallel">同时生成
+      <select id="parallel" disabled autocomplete="off" aria-describedby="parallelHelp">
+       <option value="1" selected>1 场（默认）</option><option value="2">2 场</option>
+       <option value="3">3 场（实验）</option><option value="4">4 场（实验）</option>
+      </select>
+     </label>
+     <p class="small" id="parallelHelp" role="status">多路组件尚未启用。请先保存成片，等任务结束后关闭所有工坊标签页，再重新打开。</p>
     </div>
     <div class="listBody"></div>
     <div class="pages"><button type="button" id="prev" class="line" hidden>更新对局</button><button type="button" id="next" class="line" hidden>更早对局</button></div>
@@ -119,6 +130,16 @@
      <canvas id="preview" width="180" height="320" hidden aria-label="生成中的画面预览"></canvas>
      <div class="screenLabel bottom"><span>1080 × 1920</span><span id="length">立体声</span></div>
     </div>
+    <div id="liveBox" hidden>
+     <video id="liveVideo" preload="auto" playsinline controls disablepictureinpicture controlslist="nodownload noremoteplayback" aria-label="边生成边播放"></video>
+     <div id="liveDock">
+      <span id="liveStatus">预览尚未完成最终校验</span>
+      <button type="button" id="liveEarly" hidden title="提前播放可能需要中途缓冲">现在播放</button>
+      <button type="button" id="liveSound" hidden>开启原声</button>
+      <button type="button" id="liveOff">关闭边播</button>
+     </div>
+    </div>
+    <p id="liveNote" hidden></p>
     <div class="task">
      <div class="row"><h2 id="headline">等待选择对局</h2><button type="button" class="text stop" id="stop" hidden>取消</button></div>
      <progress id="progress" max="100" value="0" hidden></progress>
@@ -147,7 +168,7 @@
  <p>需要桌面浏览器支持 WebAssembly JSPI、WebGL 2 和 WebCodecs。录制在当前设备完成，无需外部执行端。</p><h3>1　选择本地资源</h3><p>点击「下载并使用」，选择保存位置后等待校验完成。已有 270104 目录可以直接选择。只读取指定文件，逐个校验。首次授权后可在此浏览器复用目录。如不想记住目录，请用「手动选文件」。</p>
  <h3>2　输入对战链接</h3><p>在 Chrome 或 Edge 解压并加载本站提供的读取器，刷新本页后粘贴链接。每次请在读取器中核对来源页、接收方和请求，再点击「仅允许这一次」。只在浏览器处理所选的对战信息。遇到登录或验证，请在站方页面手动完成。只有编号或已移出近期的对局，请从对应历史页选择。</p>
  <p>读到单场后，可点「保存单场数据」下载 .replay 文件。使用「导入回放文件」可离线生成，也兼容含完整出牌记录的回放导出 HTML。普通网页另存的文件可能缺少记录。</p>
- <h3>3　共享与排队</h3><p>勾选同意后可生成。请使用读取器 1.2.0 及以上版本，确认补读本页后，按需勾选并点击「排队生成」。若已读取列表，请在同意后重新读取。遇到登录或验证会暂停，请在 RoyaleAPI 标签页手动完成后继续。</p>
+ <h3>边生成边看</h3><p>在本页首次生成前勾选「边生成边看」，再选择单场生成。预览会根据生成速度缓冲。浏览器限制自动播放时，请点播放按钮。批量生成不显示边播预览。成片通过校验后可重新播放和保存。</p><h3>3　共享与排队</h3><p>勾选同意后可生成。请使用读取器 1.2.0 及以上版本，确认补读本页后，按需勾选并点击「排队生成」。若已读取列表，请在同意后重新读取。读取器 1.3.1 支持跳过缺少必要数据的单场。若遇限流，请先等待站方恢复，保留当前标签页，点击「重新读取」或「继续队列」并再次确认，已核对的详情会复用。在「同时生成」里选择 1 至 4 场，读取仍按顺序进行。建议先试 2 场，3、4 场仅适用于内存充足的设备。批量生成时如有进程因资源不足中断，会等其他在途对局完成后单独重试一次。遇到登录或验证会暂停，请在 RoyaleAPI 标签页手动完成后继续。</p>
  <h3>4　等待生成并保存</h3><p>支持具备完整操作和双方信息的普通 1v1 排位赛及友谊赛。网页未公开的随机种子和起手需要推算，无法核对终局时会停止。不同客户端的历史画面可能略有差异。</p>
  <p>生成可能需要几分钟，请保持设备唤醒并保留工坊标签页。视频优先保存为 MP4，浏览器不支持时改用 WebM。关闭、刷新或生成另一场前请保存成片。</p>
  <p class="small">本地工具独立开发，与 Supercell 和 RoyaleAPI 无隶属关系。<a href="credits.html" target="_blank" rel="noopener">开源组件</a></p>

@@ -1,0 +1,129 @@
+{
+  "revision": "17.456.270104",
+  "code": 172612006,
+  "fingerprint": "fad12c99f05520f6d83226b7072fcc37ab921c85",
+  "files": [
+    {
+      "file": "render-start.cpio.gz",
+      "bytes": 109267914,
+      "sha256": "b4d53a29f7de009ffd391aea86ab7bec0d6bb778753060212638008b39ec627c"
+    },
+    {
+      "file": "base.apk",
+      "bytes": 47858005,
+      "sha256": "3a3b02112e58b0afd2c2eb072618de2aaef0d6d869f0614a40cbc347f463b8ab"
+    },
+    {
+      "file": "split_config.ar.apk",
+      "bytes": 69842,
+      "sha256": "ea020b6a30c12b176908902672f34175eb467281ae83366e0ac3c35b427ce1f1"
+    },
+    {
+      "file": "split_config.arm64_v8a.apk",
+      "bytes": 67224790,
+      "sha256": "e8feea27fbebfa193006c8fe1cb774f736ae905102f1be600417c0be6b25e9bc"
+    },
+    {
+      "file": "split_config.de.apk",
+      "bytes": 65746,
+      "sha256": "1ba9a51edc843ac7007decad3579e593fca08c9ec5a5dc56624b7a9ab468b09e"
+    },
+    {
+      "file": "split_config.en.apk",
+      "bytes": 110802,
+      "sha256": "94e0c32e4b95acc187a6b4880a6ac0176a5169ed2303d723dbe6b2b37c809552"
+    },
+    {
+      "file": "split_config.es.apk",
+      "bytes": 73938,
+      "sha256": "2ab0b77e477c1b0534047181badc7697f2074d8497e2e4ed0cedb6751ba4e99c"
+    },
+    {
+      "file": "split_config.fr.apk",
+      "bytes": 78034,
+      "sha256": "64096bc416ef618b9083fe93bafe94836e8cf7c80e6a3febc80c2581118f178e"
+    },
+    {
+      "file": "split_config.hi.apk",
+      "bytes": 65746,
+      "sha256": "6496b0a896659006d6e06e3e855c0e876abebca98205ef841ab3e1b920968461"
+    },
+    {
+      "file": "split_config.in.apk",
+      "bytes": 61650,
+      "sha256": "e56b05670374f0ebd0dd14f700062057113b8a2443c5e1e3aeeb96f7d6577e1e"
+    },
+    {
+      "file": "split_config.it.apk",
+      "bytes": 61650,
+      "sha256": "09fa4b7e92fe22a09d006e1d354f03984ed49bba69ab258e2d3e1e2153638e96"
+    },
+    {
+      "file": "split_config.ja.apk",
+      "bytes": 65746,
+      "sha256": "c68d41d2ebb9b0fe6a3058512de8a60c008d90480cc748b423c71c0193702528"
+    },
+    {
+      "file": "split_config.ko.apk",
+      "bytes": 65746,
+      "sha256": "085cf2863499a7ef9152811f2984610ae7b620e7b37aaa2b35fc9ec420b77947"
+    },
+    {
+      "file": "split_config.my.apk",
+      "bytes": 45266,
+      "sha256": "5a8a6152df64f57acc7e1db8f436284600f1db86f5d57c15dc43c339af2a8228"
+    },
+    {
+      "file": "split_config.pt.apk",
+      "bytes": 86226,
+      "sha256": "aeb4b588b8a1da027b70018980d8afbde5bedc126d18f7a7f94af1d23b8ca477"
+    },
+    {
+      "file": "split_config.ru.apk",
+      "bytes": 73938,
+      "sha256": "a3f77bda321e778c41934f0f62f2ffdc13ef8e18e2a71ad7cbbcb2ffa99c53a1"
+    },
+    {
+      "file": "split_config.th.apk",
+      "bytes": 82130,
+      "sha256": "df2e2aced577a31dcd4ca73dbed9a082ccb467e9ff2879075bc8202b925843df"
+    },
+    {
+      "file": "split_config.tr.apk",
+      "bytes": 61650,
+      "sha256": "69994e1107d9123cd9d5920c73a43b364c67bc034be928fc76b617fbca11c6c2"
+    },
+    {
+      "file": "split_config.vi.apk",
+      "bytes": 65746,
+      "sha256": "080b600b7c7cd0de3bbd181c0770dfdf7e5071f63c665eece5928e8fea8e9a47"
+    },
+    {
+      "file": "split_config.xxhdpi.apk",
+      "bytes": 75459,
+      "sha256": "0b4228543c86b9bd9b8701379c55508fd27556d80f7c75161166288d9d046958"
+    },
+    {
+      "file": "split_config.zh.apk",
+      "bytes": 102610,
+      "sha256": "5cce0bee9115a8cc4e021dd23e802af9e489bf51b5a0eda12aa746b34e85b795"
+    },
+    {
+      "file": "split_install_time_asset_pack.apk",
+      "bytes": 902877806,
+      "sha256": "100fbc0bac1ddd5bc969f8bbd9e1c442b41ba4d4ce68f4ca5b93f386a9bd80c8"
+    }
+  ],
+  "adapters": {
+    "work/loader": {
+      "file": "loader.bin",
+      "bytes": 1775376,
+      "sha256": "12533a1173908a2a9d0cb5f64f1252c677c76efaab234440a96a6271148f88e5"
+    },
+    "work/libs/libEGL.so": {
+      "file": "egl.bin",
+      "bytes": 107144,
+      "sha256": "43aa4bd07375d93b03fff8b191107b8d1859c8ea2db8ee2fe4138382c74e4fa2"
+    }
+  }
+}

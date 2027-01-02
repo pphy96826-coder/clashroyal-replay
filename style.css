@@ -233,3 +233,22 @@ input[type=checkbox]:focus-visible,summary:focus-visible{outline:2px solid var(-
 #notice>div{min-width:0;overflow-wrap:anywhere}
 #queuePanel .small{font-size:13px;margin-top:4px}
 @media(max-width:600px){.shareBox,#batchBar{padding:12px}.battle{gap:8px}.battle h3{font-size:14px}.battle p{font-size:12px}.battle button.main{padding:7px 10px}.selectRow .main{flex:1 1 100%}.queueHead{gap:6px}.readState{align-items:flex-start}.checkLine{align-items:flex-start}.shareBox input{margin-top:2px}}
+
+#parallel{background:var(--paper,#fff);color:var(--ink,#20372d);border:1px solid var(--border);border-radius:8px;padding:6px 10px;cursor:pointer;min-width:9em;line-height:1.5}
+#parallel:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#parallel:disabled{cursor:default;opacity:.7}
+@media (max-width:460px){#batchBar label[for=parallel]{align-items:center;flex-wrap:wrap}}
+
+#liveSettings{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:8px 0}
+#liveSettings label{font-weight:600;color:#274f38}
+#liveSettings small{font-size:13px;color:#526652}
+#liveBox{background:#102319;color:#f4faee}
+#liveVideo{background:#0a160e;display:block;width:100%;height:auto;max-height:63vh;max-height:63dvh;aspect-ratio:9/16;object-fit:contain;touch-action:manipulation}
+#liveVideo:fullscreen{height:100%;max-height:none}
+#liveDock{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:10px 14px 11px}
+#liveDock button{color:#e0eccf;font-size:13px;min-height:36px;padding:6px 9px;border-radius:9px;font-weight:600;background:#294937;border:1px solid #476850}
+#liveDock #liveEarly{color:#19291f;background:#f1d395}
+#liveDock button:focus-visible{outline:2px solid white;outline-offset:2px}
+#liveStatus{font-size:12px;letter-spacing:.015em;flex:1 1 124px;line-height:1.6}
+#liveNote{font-size:14px;line-height:1.5;color:#345639;background:#f1f5e8;padding:10px 17px;font-variant-numeric:tabular-nums;margin:0}
+@media(max-width:580px){#liveSettings{align-items:baseline}#liveVideo{max-height:60dvh}}
